@@ -260,14 +260,14 @@ public sealed class WebTests : IAsyncLifetime
     [InlineData("/", false)]
     [InlineData("relative/path", false)]
     [InlineData("~", false)]
-    [InlineData("/Users", false)]
+    [InlineData("{above home}", false)]
     [InlineData("{library}", false)]
     [InlineData("{home}/mine", true)]
     public async Task Only_sensible_folders_can_be_chosen(string folder, bool allowed)
     {
         var client = Client();
         var id = await NewCollection(client);
-        folder = folder.Replace("{library}", Path.Combine(_home, "library/files")).Replace("{home}", _home);
+        folder = folder.Replace("{above home}", Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))).Replace("{library}", Path.Combine(_home, "library/files")).Replace("{home}", _home);
         Assert.Equal(allowed ? HttpStatusCode.NoContent : HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/v1/collections/{id}/folder", new { folder }, Ct)).StatusCode);
     }
 

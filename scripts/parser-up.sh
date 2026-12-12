@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 IMAGE=localrag-parser:0.3.0
-exec </dev/null >>"$RAG_HOME/logs/parser.log" 2>&1
+mkdir -p "$RAG_HOME/logs"; exec </dev/null >>"$RAG_HOME/logs/parser.log" 2>&1
 mkdir -p "$LIMA_HOME/_config" && cp "$(dirname "$0")/../config/lima-override.yaml" "$LIMA_HOME/_config/override.yaml" # keeps the VM's ports on this Mac
 docker version >/dev/null 2>&1 || colima start rag --vm-type vz --mount-type virtiofs --mount "$RAG_HOME/jobs:w" \
   --cpu 8 --memory 4 --disk 30 --activate=false --ssh-config=false

@@ -13,10 +13,10 @@ Ask questions about your own documents and get answers with sources. Everything 
 You need:
 
 - A Mac with Apple Silicon. LocalRag was built and measured on one with 24 GB of memory. Less is untested.
-- About 30 GB of free disk space
+- About 20 GB of free disk space
 - Internet access for the setup only
 
-**A complete setup on a new Mac has not been tested yet.** If a step fails, please open an issue.
+The complete setup was tested from an empty folder on that Mac, where it took about 8 minutes. Other Macs are untested. If a step fails, please open an issue.
 
 ```bash
 git clone https://github.com/manasrsingh01/rag.git && cd rag
