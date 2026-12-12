@@ -1,0 +1,22 @@
+@if (Claims.Count > 0)
+{
+    var backed = Claims.Count(c => c.Supported);
+    var percent = 100 * backed / Claims.Count;
+    <details class="score @(percent == 100 ? "good" : percent >= 50 ? "partly" : "poor")">
+        <summary title="Show each statement"><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><circle class="value" cx="10" cy="10" r="7.5" pathLength="100" stroke-dasharray="@percent 100" /></svg><strong>@percent% backed by sources</strong><span class="hint">@backed of @Claims.Count @(Claims.Count == 1 ? "statement" : "statements")</span></summary>
+        <ul>
+            @foreach (var c in Claims)
+            {
+                <li class="@(c.Supported ? "" : "missing")"><Icon Name="@(c.Supported ? "check" : "warn")" /><div>@c.Text<span class="hint">@(c.Supported ? $"Source: “{c.SupportingWords}”" : "Not found in the cited sources")</span></div></li>
+            }
+        </ul>
+        <p class="hint">An automatic check by the local model compares the answer with the passages it cites. It can be wrong, and it cannot tell whether your documents are right or whether something is missing.</p>
+    </details>
+}
+else if (Waiting) { <p class="score-wait"><span class="pulse"></span>Checking the answer against its sources…</p> }
+else { <p class="score-wait"><button type="button" class="link" @onclick="OnCheck">Check accuracy against the sources</button></p> }
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CheckedClaim> Claims { get; set; } = [];
+    [Parameter] public bool Waiting { get; set; }
+    [Parameter] public EventCallback OnCheck { get; set; }
+}

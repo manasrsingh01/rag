@@ -1,0 +1,340 @@
+@page "/"
+@page "/chat/{Id:guid}"
+@implements IDisposable
+@inject ChatService Chats
+@inject LibraryQueries Queries
+@inject CollectionFolders Folders
+@inject NavigationManager Nav
+@inject UiState Ui
+@inject Browser Js
+
+<PageTitle>@(_detail?.Info.Title ?? "Ask") · LocalRag</PageTitle>
+
+<div class="chat @(_source is null ? "" : "with-source")">
+    <section class="conversation">
+        <div class="scroll" @ref="_scroll">
+            @if (_detail is null && ShownLive is null)
+            {
+                <div class="welcome">
+                    <img class="mark" src="_content/LocalRag.Web/icon.svg" alt="MS" width="76" height="76" />
+                    <h1>What would you like to know?</h1>
+                    @if (_current is { Documents: 0 })
+                    {
+                        <p>Add some documents first. They stay on this Mac.</p>
+                        <div class="actions"><button type="button" class="primary" @onclick="@(() => Pick(false))"><Icon Name="upload" />Add files</button><button type="button" @onclick="@(() => Pick(true))"><Icon Name="folder" />Add a folder</button></div>
+                        <p class="hint">Or drop files anywhere in this window.</p>
+                    }
+                    else { <p>Answers come only from your documents, and every fact links to its source.</p> }
+                </div>
+            }
+            else
+            {
+                <div class="thread">
+                    @foreach (var m in _detail?.Messages ?? [])
+                    {
+                        <article class="turn" @key="m.Message.Id">
+                            <h2 class="question">@m.Message.Question</h2>
+                            @if (m.Message.Filter.Length > 0) { <p class="limited"><Icon Name="filter" />Only @m.Message.Filter</p> }
+                            @if (m.Message.Erased) { <p class="erased">This answer was erased because a document it used was deleted.</p> }
+                            else
+                            {
+                                <div class="answer @(m.Message.Refused ? "refused" : "")"><FormattedText Text="@m.Message.Answer" OnCite="n => Open(m.Message.Id, Views(m.Sources), n)" Active="@(_sourceOwner == m.Message.Id ? _source?.Number : null)" /></div>
+                                @if (m.Message.State == MessageState.Stopped) { <p class="note">Stopped before the end.</p> }
+                                @if (m.Message.State == MessageState.Failed) { <p class="note error"><Icon Name="warn" />@Sentence(ErrorText.Explain(m.Message.ErrorCode ?? "unknown")) <button type="button" @onclick="() => SendAsync(m.Message.Question)">Try again</button></p> }
+                                @if (m.Message.Refused) { <p class="hint">Try other words, or ask about one thing at a time. This is “@_detail!.Info.Collection”; the answer may be in another collection.</p> }
+                                @if (m.Sources.Any(s => s.Cited))
+                                {
+                                    <div class="sources">
+                                        @foreach (var document in Views(m.Sources).Where(s => s.Cited).GroupBy(s => (s.Path, s.Title)))
+                                        {
+                                            <div class="source-group"><span class="name" title="@document.Key.Path"><Icon Name="file" />@document.Key.Title</span>
+                                                @foreach (var s in document)
+                                                {
+                                                    <button type="button" class="source-chip @(_sourceOwner == m.Message.Id && _source?.Number == s.Number ? "active" : "")" title="@s.Where" @onclick="() => Open(m.Message.Id, Views(m.Sources), s.Number)"><span class="badge">@s.Number</span><span class="where">@(s.Where.Length == 0 ? "Whole document" : s.Where.Split(" › ")[^1])</span></button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                @if (m.Message.Problems.Length > 0)
+                                {
+                                    <details class="check"><summary><Icon Name="warn" />Worth checking (@m.Message.Problems.Split('\n').Length)</summary><ul>@foreach (var p in m.Message.Problems.Split('\n')) { <li>@p</li> }</ul></details>
+                                }
+                                @if (m.Message is { State: MessageState.Done, Refused: false })
+                                {
+                                    <AnswerCheck Claims="AnswerVerifier.Read(m.Message.Claims)" Waiting="@_toCheck.Contains(m.Message.Id)" OnCheck="() => CheckAsync(m.Message.Id)" />
+                                }
+                                <div class="tools">
+                                    <button type="button" class="quiet" title="Copy the answer" aria-label="Copy the answer" @onclick="() => CopyAsync(m.Message.Answer)"><Icon Name="copy" /></button>
+                                    <button type="button" class="quiet @(m.Message.Rating == 1 ? "on" : "")" title="Helpful" aria-label="Helpful" aria-pressed="@((m.Message.Rating == 1) ? "true" : "false")" @onclick="() => RateAsync(m.Message, 1)"><Icon Name="up" /></button>
+                                    <button type="button" class="quiet @(m.Message.Rating == -1 ? "on" : "")" title="Not helpful" aria-label="Not helpful" aria-pressed="@((m.Message.Rating == -1) ? "true" : "false")" @onclick="() => RateAsync(m.Message, -1)"><Icon Name="down" /></button>
+                                    <button type="button" class="quiet text" aria-expanded="@((_debug == m.Message.Id) ? "true" : "false")" @onclick="() => _debug = _debug == m.Message.Id ? null : m.Message.Id">Details</button>
+                                    @if (m.Message.TotalMs > 0) { <span class="hint">@Seconds(m.Message.TotalMs)</span> }
+                                </div>
+                                @if (m.Message.Rating == -1)
+                                {
+                                    <form class="feedback" @onsubmit="() => SaveNoteAsync(m.Message)"><input aria-label="What was wrong?" placeholder="What was wrong? (optional, stays on this Mac)" value="@m.Message.Note" @onchange="e => m.Message.Note = e.Value?.ToString()" maxlength="2000" /><button>Save</button></form>
+                                }
+                                @if (_debug == m.Message.Id)
+                                {
+                                    <div class="debug">
+                                        <dl><dt>Searched for</dt><dd>@m.Message.SearchedFor</dd><dt>Search</dt><dd>@m.Message.RetrievalMs ms</dd><dt>First word</dt><dd>@(m.Message.FirstTokenMs?.ToString() ?? "-") ms</dd><dt>Total</dt><dd>@m.Message.TotalMs ms</dd></dl>
+                                        <div class="table-wrap"><table><thead><tr><th>#</th><th>Passage the model was given</th><th>Similarity</th><th>Tokens</th><th>Cited</th></tr></thead><tbody>
+                                            @foreach (var s in m.Sources) { <tr><td>@s.Number</td><td><button type="button" class="link" @onclick="() => Open(m.Message.Id, Views(m.Sources), s.Number)">@s.HeadingPath</button></td><td>@(s.Score > 0 ? s.Score.ToString("F2") : "words only")</td><td>@s.Tokens</td><td>@(s.Cited ? "yes" : "")</td></tr> }
+                                        </tbody></table></div>
+                                        <details><summary>Full prompt</summary><pre>@AskService.DescribePrompt(m.Message.SearchedFor, [.. m.Sources.Select(s => new Passage($"S{s.Number}", s.Title, s.Path, s.HeadingPath, s.PageStart, s.PageEnd, s.Text, s.Tokens, s.Score))])</pre></details>
+                                    </div>
+                                }
+                            }
+                        </article>
+                    }
+                    @if (ShownLive is { } live)
+                    {
+                        <article class="turn">
+                            <h2 class="question">@live.Question</h2>
+                            @if (live.Text.Length == 0)
+                            {
+                                <p class="progress"><span class="pulse"></span>@(live.Passages is null ? "Searching your documents…" : live.Passages.Count == 0 ? "Nothing relevant found" : $"Reading {live.Passages.Count} passages from {Count(live.Passages.Select(p => p.Path).Distinct().Count(), "document")}…")</p>
+                            }
+                            <div class="answer"><FormattedText Text="@live.Text" OnCite="n => Open(Guid.Empty, Views(live.Passages ?? []), n)" Active="@(_sourceOwner == Guid.Empty ? _source?.Number : null)" /></div>
+                            @if (_waiting.Count > 0)
+                            {
+                                <div class="waiting"><p>@Count(_waiting.Count, "more question") waiting</p><ul>@foreach (var q in _waiting) { <li>@q</li> }</ul></div>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+
+        <form class="composer" @onsubmit="() => SendAsync(_draft)">
+            <textarea @ref="_box" @bind="_draft" @bind:event="oninput" rows="1" maxlength="8000" aria-label="Your question" placeholder="@(_detail is null ? "Ask about your documents" : "Ask a follow-up")"></textarea>
+            @if (_filtering)
+            {
+                <div class="limits" id="limits">
+                    @if (_choices.Types.Count > 0) { <fieldset><legend>Type</legend>@foreach (var t in _choices.Types) { <button type="button" class="filter @(_types.Contains(t) ? "on" : "")" aria-pressed="@(_types.Contains(t) ? "true" : "false")" @onclick="() => Toggle(_types, t)">@FileKinds.All.First(k => k.Name == t).Label</button> }</fieldset> }
+                    <fieldset><legend>Tag</legend>@foreach (var t in _choices.Tags) { <button type="button" class="filter @(_tags.Contains(t) ? "on" : "")" aria-pressed="@(_tags.Contains(t) ? "true" : "false")" @onclick="() => Toggle(_tags, t)">@t</button> }
+                        @if (_choices.Tags.Count == 0) { <span>None yet. Add tags in <a href="/library">Documents</a>.</span> }</fieldset>
+                    <fieldset><legend>File changed</legend><label>from <input type="date" @bind="_from" /></label><label>until <input type="date" @bind="_to" /></label></fieldset>
+                </div>
+            }
+            <div class="row">
+                @if (_detail is null)
+                {
+                    <label class="picker"><Icon Name="library" /><select aria-label="Collection to search" value="@Ui.CollectionId" @onchange="e => Ui.Select(Guid.Parse(e.Value!.ToString()!))">@foreach (var c in _collections) { <option value="@c.Id" selected="@(c.Id == Ui.CollectionId)">@c.Name (@c.Documents)</option> }</select></label>
+                    @if (_folder is not null) { <a class="where" href="/library" title="@_folder"><Icon Name="folder" /><span>@Short(_folder)</span></a> }
+                }
+                else { <span class="picker"><Icon Name="library" />@_detail.Info.Collection</span> }
+                <button type="button" class="quiet text limit @(Filter.IsEmpty ? "" : "on")" aria-expanded="@(_filtering ? "true" : "false")" aria-controls="limits" title="@(Filter.IsEmpty ? "Search only some documents" : $"Only {Filter.Describe()}")" @onclick="OpenFiltersAsync"><Icon Name="filter" /><span>@(Filter.IsEmpty ? "All documents" : Filter.Describe())</span></button>
+                @if (!Filter.IsEmpty) { <button type="button" class="quiet" aria-label="Search all documents" title="Search all documents" @onclick="ClearFilter"><Icon Name="close" /></button> }
+                @if (_live is null) { <button class="primary round" aria-label="Ask" disabled="@(string.IsNullOrWhiteSpace(_draft))"><Icon Name="send" /></button> }
+                else { <button type="button" class="primary round" aria-label="Stop" title="Stop" @onclick="() => _stop?.Cancel()"><Icon Name="stop" /></button> }
+            </div>
+        </form>
+    </section>
+
+    @if (_source is { } open)
+    {
+        <aside class="source-panel" aria-label="Source">
+            <header><span class="badge">@open.Number</span><h2>@open.Title</h2><button type="button" class="quiet close" aria-label="Close" @onclick="() => _source = null"><Icon Name="close" /></button></header>
+            <p class="where">@open.Where</p>
+            <div class="passage" @key="open"><FormattedText Text="@open.Text" IsDocument="true" /></div>
+            <footer>
+                <a class="button" target="_blank" rel="noopener" href="@($"/api/v1/documents/{open.DocumentId}/file{(open.Page is { } page ? $"#page={page}" : "")}")"><Icon Name="open" />@(open.Page is null ? "Download file" : $"Open at page {open.Page}")</a>
+                <span class="path" title="@open.Path">@("\u200E" + Short(open.Path) + "\u200E")</span>
+            </footer>
+        </aside>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private sealed record SourceView(int Number, string Title, string Where, string Path, int? Page, string Text, Guid DocumentId, bool Cited);
+    private sealed class Live { public required string Question; public Guid? Conversation; public string Text = ""; public IReadOnlyList<Passage>? Passages; }
+
+    private ConversationDetail? _detail;
+    private IReadOnlyList<CollectionInfo> _collections = [];
+    private CollectionInfo? _current;
+    private string? _folder;
+    private string _draft = "";
+    private Live? _live;
+    private IReadOnlyList<string> _waiting = [];
+    private readonly List<Guid> _toCheck = [];
+    private CancellationTokenSource? _checking;
+    private CancellationTokenSource? _stop;
+    private SourceView? _source;
+    private Guid? _sourceOwner, _debug;
+    private ElementReference _scroll, _box;
+    private bool _disposed;
+
+    private bool _filtering;
+    private FilterChoices _choices = new([], []);
+    private readonly List<string> _types = [], _tags = [];
+    private DateOnly? _from, _to;
+    private SearchFilter Filter => new(_types, _from, _to, _tags);
+
+    private static void Toggle(List<string> list, string value) { if (!list.Remove(value)) list.Add(value); }
+    private void ClearFilter() { _types.Clear(); _tags.Clear(); (_from, _to, _filtering) = (null, null, false); }
+    private async Task OpenFiltersAsync()
+    {
+        _filtering = !_filtering;
+        if (_filtering && (_detail?.Info.CollectionId ?? Ui.CollectionId) is { } id) _choices = await Queries.FilterChoicesAsync(id, default);
+    }
+
+    private Live? ShownLive => _live?.Conversation == Id ? _live : null;
+
+    protected override void OnInitialized() { Ui.Changed += Refresh; Ui.LibraryChanged += Refresh; }
+    private void Refresh() => _ = InvokeAsync(async () => { if (_disposed) return; await LoadCollectionsAsync(); StateHasChanged(); });
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadCollectionsAsync();
+        if (_detail?.Info.Id == Id && Id is not null) return;
+        (_source, _debug) = (null, null);
+        _detail = Id is { } id ? await Chats.GetAsync(id, default) : null;
+        if (Id is not null && _detail is null) { Nav.NavigateTo("/"); return; }
+        if (ShownLive is not null) _detail = Trim(_detail);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        await Js.RunAsync("follow", _scroll);
+        await Js.RunAsync("composer", _box);
+        await Js.RunAsync("toEnd", _scroll);
+    }
+
+    private async Task LoadCollectionsAsync()
+    {
+        _collections = await Queries.CollectionsAsync(default);
+        _current = _collections.FirstOrDefault(c => c.Id == Ui.CollectionId);
+        _folder = _current is null ? null : await Folders.GetAsync(_current.Id, default);
+    }
+
+    private async Task SendAsync(string text)
+    {
+        if (_live is not null || string.IsNullOrWhiteSpace(text) || (_detail?.Info.CollectionId ?? Ui.CollectionId) is not { } collection) return;
+        var questions = QuestionList.Split(text);
+        (_draft, _source, _filtering) = ("", null, false);
+        var filter = new SearchFilter([.. _types], _from, _to, [.. _tags]);
+        _checking?.Cancel(); // a new question goes first
+        var conversation = Id;
+        for (var i = 0; i < questions.Count; i++)
+        {
+            _waiting = [.. questions.Skip(i + 1)];
+            (conversation, var finished) = await AskAsync(collection, conversation, questions[i], filter);
+            if (finished) continue;
+            // Stopped or failed. The rest goes back into the box, ready to send again.
+            if (_waiting.Count > 0) _draft = string.Join('\n', _draft.Length > 0 ? questions.Skip(i) : _waiting);
+            break;
+        }
+        _waiting = [];
+        if (_disposed) return;
+        StateHasChanged();
+        await Js.RunAsync("size", _box);
+        await CheckAsync();
+    }
+
+    /// <returns>The conversation, and whether the question was answered to the end.</returns>
+    private async Task<(Guid? Conversation, bool Finished)> AskAsync(Guid collection, Guid? conversation, string text, SearchFilter filter)
+    {
+        var live = _live = new Live { Question = text, Conversation = conversation };
+        var finished = false;
+        var message = Guid.Empty;
+        _stop = new CancellationTokenSource();
+        StateHasChanged();
+        await Js.RunAsync("size", _box);
+        var drawn = Environment.TickCount64;
+        try
+        {
+            await foreach (var item in Chats.AskAsync(collection, conversation, text, _stop.Token, filter))
+            {
+                switch (item)
+                {
+                    case AnswerStarted s:
+                        message = s.MessageId;
+                        if (live.Conversation is not null) break;
+                        live.Conversation = s.ConversationId;
+                        if (!_disposed && Id is null) { Nav.NavigateTo($"/chat/{s.ConversationId}", replace: true); Ui.ConversationsChanged(); }
+                        break;
+                    case AnswerSources s: live.Passages = s.Passages; break;
+                    case AnswerText t: live.Text += t.Text; break;
+                    case AnswerDone d: finished = true; if (!d.Refused) _toCheck.Add(message); break;
+                }
+                if (_disposed || item is AnswerText && Environment.TickCount64 - drawn < 50) continue; // drawing every word would only slow it down
+                drawn = Environment.TickCount64;
+                StateHasChanged();
+                await Task.Yield();
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (RagException e) { Ui.Say(Sentence(ErrorText.Explain(e.Code)), isError: true); _draft = text; }
+        finally
+        {
+            _live = null;
+            _stop.Dispose();
+            _stop = null;
+        }
+        if (_disposed) return (live.Conversation, finished);
+        if (Id == live.Conversation && Id is { } id) _detail = await Chats.GetAsync(id, default);
+        if (_sourceOwner == Guid.Empty && _detail is { Messages.Count: > 0 }) _sourceOwner = _detail.Messages[^1].Message.Id;
+        Ui.ConversationsChanged();
+        StateHasChanged();
+        return (live.Conversation, finished);
+    }
+
+    /// <summary>Checks finished answers one by one while no question is being answered, so checking never delays an answer.</summary>
+    private async Task CheckAsync(Guid? add = null)
+    {
+        if (add is { } id && !_toCheck.Contains(id)) _toCheck.Add(id);
+        if (_checking is not null) return;
+        using var stop = _checking = new CancellationTokenSource();
+        try
+        {
+            while (_toCheck.Count > 0 && _live is null && !_disposed)
+            {
+                StateHasChanged();
+                var claims = await Chats.CheckAsync(_toCheck[0], stop.Token);
+                if (claims is not null && _detail?.Messages.FirstOrDefault(m => m.Message.Id == _toCheck[0]) is { } shown) shown.Message.Claims = System.Text.Json.JsonSerializer.Serialize(claims, AnswerVerifier.Json);
+                _toCheck.RemoveAt(0);
+            }
+        }
+        catch (OperationCanceledException) { } // continues after the next answer
+        catch (Exception) { _toCheck.Clear(); } // the answer stays usable, and the check can be started again
+        finally { _checking = null; }
+        if (!_disposed) StateHasChanged();
+    }
+
+    /// <summary>The question being answered is shown separately, so it is left out of the saved part.</summary>
+    private static ConversationDetail? Trim(ConversationDetail? detail) =>
+        detail is null ? null : detail with { Messages = [.. detail.Messages.Where(m => m.Message.State != MessageState.Answering)] };
+
+    private void Open(Guid owner, IReadOnlyList<SourceView> sources, int number) => (_sourceOwner, _source) = (owner, sources.FirstOrDefault(s => s.Number == number));
+    private static List<SourceView> Views(IReadOnlyList<MessageSource> sources) => [.. sources.Select(s => new SourceView(s.Number, s.Title, Where(s.HeadingPath, s.Title, s.Path, s.PageStart, s.PageEnd), s.Path, PdfPage(s.Path, s.PageStart), s.Text, s.DocumentId, s.Cited))];
+    private static List<SourceView> Views(IReadOnlyList<Passage> passages) => [.. passages.Select((p, i) => new SourceView(i + 1, p.Title, Where(p.HeadingPath, p.Title, p.Path, p.PageStart, p.PageEnd), p.Path, PdfPage(p.Path, p.PageStart), p.Text, p.DocumentId, false))];
+
+    /// <summary>Page first when there is one, then the headings without the repeated title.</summary>
+    private static string Where(string headings, string title, string path, int? start, int? end)
+    {
+        if (headings == title) headings = "";
+        else if (headings.StartsWith(title + " > ", StringComparison.Ordinal)) headings = headings[(title.Length + 3)..];
+        var page = FileKinds.Place(path, start, end) is { } place ? char.ToUpperInvariant(place[0]) + place[1..] : "";
+        return string.Join(" · ", new[] { page, headings.Replace(" > ", " › ") }.Where(x => x.Length > 0));
+    }
+
+    /// <summary>Only the PDF viewer can jump to a page.</summary>
+    private static int? PdfPage(string path, int? page) => path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? page : null;
+
+    private async Task RateAsync(Message m, int rating) { m.Rating = m.Rating == rating ? null : rating; await Chats.RateAsync(m.Id, m.Rating, m.Note, default); }
+    private async Task SaveNoteAsync(Message m) { await Chats.RateAsync(m.Id, m.Rating, m.Note, default); Ui.Say("Thanks, saved."); }
+    private async Task CopyAsync(string text) { await Js.RunAsync("copy", System.Text.RegularExpressions.Regex.Replace(text, @"\s*\[S[\d,;\sS]+\]", "")); Ui.Say("Copied."); }
+    private async Task Pick(bool folder) => await Js.RunAsync("pick", folder);
+
+    private static string Seconds(long ms) => $"{ms / 1000.0:F1} s";
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
+    private static string Sentence(string text) => char.ToUpperInvariant(text[0]) + text[1..] + ".";
+    internal static string Short(string path) => path.Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "~");
+
+    public void Dispose() { _disposed = true; _checking?.Cancel(); Ui.Changed -= Refresh; Ui.LibraryChanged -= Refresh; } // an answer in progress is still finished and saved
+}

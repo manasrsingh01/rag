@@ -1,0 +1,27 @@
+[project]
+name = "ragparser"
+version = "0.3.0"
+description = "Converts one untrusted document into structured JSON. Runs only inside the isolated container."
+requires-python = "==3.13.*"
+dependencies = ["docling", "olefile", "onnxruntime", "openpyxl", "pypdfium2", "rapidocr", "striprtf", "torch", "torchvision"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+# Only releases at least 7 days old when this was locked (2026-12-12).
+exclude-newer = "2026-12-05T00:00:00Z"
+environments = ["sys_platform == 'linux' and platform_machine == 'aarch64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

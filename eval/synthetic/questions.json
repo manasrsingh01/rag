@@ -1,0 +1,1030 @@
+{
+  "collection": "eval",
+  "questions": [
+    {
+      "id": "fac01",
+      "type": "factual",
+      "question": "My work computer was stolen on the train. How quickly do I have to let IT know?",
+      "history": [],
+      "expected": "Within one hour, to the service desk.",
+      "mustContain": [
+        "one hour|1 hour|an hour"
+      ],
+      "evidence": [
+        {
+          "file": "security-handbook.md",
+          "quote": "within one hour"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac02",
+      "type": "factual",
+      "question": "Can I use email to send a colleague a highly confidential file?",
+      "history": [],
+      "expected": "No. Restricted files must never be emailed; use the Vault share.",
+      "mustContain": [
+        "vault"
+      ],
+      "evidence": [
+        {
+          "file": "security-handbook.md",
+          "quote": "Restricted files must never be sent by email"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac03",
+      "type": "factual",
+      "question": "What is the minimum length for my login credentials?",
+      "history": [],
+      "expected": "14 characters.",
+      "mustContain": [
+        "14"
+      ],
+      "evidence": [
+        {
+          "file": "security-handbook.md",
+          "quote": "at least 14 characters"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac04",
+      "type": "factual",
+      "question": "Does the company chip in for home office furniture?",
+      "history": [],
+      "expected": "Yes: it lends a monitor and chair and gives a one-time 250 euro desk allowance.",
+      "mustContain": [
+        "250"
+      ],
+      "evidence": [
+        {
+          "file": "remote-work.md",
+          "quote": "one-time allowance of 250 euros"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac05",
+      "type": "factual",
+      "question": "I'd like to spend a month working from my parents' place in Spain. What is the yearly maximum?",
+      "history": [],
+      "expected": "20 days a year, with payroll approval.",
+      "mustContain": [
+        "20"
+      ],
+      "evidence": [
+        {
+          "file": "remote-work.md",
+          "quote": "at most 20 days a year"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac06",
+      "type": "factual",
+      "question": "How much paid time off does a father get when his partner has a baby?",
+      "history": [],
+      "expected": "8 weeks at full pay.",
+      "mustContain": [
+        "8 weeks|eight weeks"
+      ],
+      "evidence": [
+        {
+          "file": "parental-leave.md",
+          "quote": "8 weeks at full pay"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac07",
+      "type": "factual",
+      "question": "Why could nobody get at the confidential share in May 2025?",
+      "history": [],
+      "expected": "An expired TLS certificate on the storage gateway.",
+      "mustContain": [
+        "certificate"
+      ],
+      "evidence": [
+        {
+          "file": "incident-vault-outage.md",
+          "quote": "expired TLS certificate"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac08",
+      "type": "factual",
+      "question": "How much money did we lose when painting stopped in Esbjerg?",
+      "history": [],
+      "expected": "About 86,000 euros.",
+      "mustContain": [
+        "86000"
+      ],
+      "evidence": [
+        {
+          "file": "incident-paint-line.md",
+          "quote": "86,000 euros"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac09",
+      "type": "factual",
+      "question": "What happens if Brightmetal ships late?",
+      "history": [],
+      "expected": "It credits 2 percent of the order value per full week of delay, up to 10 percent.",
+      "mustContain": [
+        "2 percent|2%",
+        "10 percent|10%"
+      ],
+      "evidence": [
+        {
+          "file": "supplier-contract-brightmetal.md",
+          "quote": "credits 2 percent of the order value"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac10",
+      "type": "factual",
+      "question": "How do I wipe a Tern controller back to its original state?",
+      "history": [],
+      "expected": "Hold the blue button for 12 seconds while switching the power on.",
+      "mustContain": [
+        "blue",
+        "12 seconds"
+      ],
+      "evidence": [
+        {
+          "file": "tern-controller-manual.md",
+          "quote": "Hold the blue button for 12 seconds"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac11",
+      "type": "factual",
+      "question": "The lamp on the controller is flashing red rapidly. What does that tell me?",
+      "history": [],
+      "expected": "The emergency stop is active.",
+      "mustContain": [
+        "emergency stop"
+      ],
+      "evidence": [
+        {
+          "file": "tern-controller-manual.md",
+          "quote": "Fast red blinking means the emergency stop is active"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac12",
+      "type": "factual",
+      "question": "How fast can I drive a lift truck inside the building?",
+      "history": [],
+      "expected": "8 km/h.",
+      "mustContain": [
+        "8 km/h"
+      ],
+      "evidence": [
+        {
+          "file": "safety-forklift.md",
+          "quote": "8 km/h indoors"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac13",
+      "type": "factual",
+      "question": "What share of our power came from panels on the roof in 2024?",
+      "history": [],
+      "expected": "17 percent.",
+      "mustContain": [
+        "17 percent|17%"
+      ],
+      "evidence": [
+        {
+          "file": "sustainability-report.md",
+          "quote": "Rooftop solar supplied 17 percent"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac14",
+      "type": "factual",
+      "question": "Until what time can I get a midday meal on site?",
+      "history": [],
+      "expected": "13:45.",
+      "mustContain": [
+        "13:45"
+      ],
+      "evidence": [
+        {
+          "file": "canteen.md",
+          "quote": "lunch from 11:30 to 13:45"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac15",
+      "type": "factual",
+      "question": "If I quit shortly after an expensive course, do I owe anything?",
+      "history": [],
+      "expected": "Half the cost, if you resign within 12 months of a course over 2,000 euros.",
+      "mustContain": [
+        "half|50 percent|50%"
+      ],
+      "evidence": [
+        {
+          "file": "training-budget.md",
+          "quote": "repays half of it"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac16",
+      "type": "factual",
+      "question": "Who is organising the relocation of the Galway office?",
+      "history": [],
+      "expected": "Aoife Brennan.",
+      "mustContain": [
+        "aoife brennan"
+      ],
+      "evidence": [
+        {
+          "file": "site-move-galway.md",
+          "quote": "Aoife Brennan coordinates the move"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac17",
+      "type": "factual",
+      "question": "What do customers complain about most?",
+      "history": [],
+      "expected": "Unclear documentation.",
+      "mustContain": [
+        "documentation"
+      ],
+      "evidence": [
+        {
+          "file": "customer-survey.md",
+          "quote": "most frequent complaint was unclear documentation"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac18",
+      "type": "factual",
+      "question": "Will my warranty still count if I unscrew the case?",
+      "history": [],
+      "expected": "No, opening the housing ends the warranty.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "warranty-terms.md",
+          "quote": "Opening the housing ends the warranty"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab01",
+      "type": "table",
+      "question": "Which Kestrel model can lift 5 kilograms?",
+      "history": [],
+      "expected": "KG-50.",
+      "mustContain": [
+        "kg-50"
+      ],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "KG-50 | 5.0 kg"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab02",
+      "type": "table",
+      "question": "How hard does the largest Kestrel gripper squeeze?",
+      "history": [],
+      "expected": "235 N.",
+      "mustContain": [
+        "235"
+      ],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "9.0 kg | 235 N"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab03",
+      "type": "table",
+      "question": "What is the opening travel of the KG-20?",
+      "history": [],
+      "expected": "50 mm.",
+      "mustContain": [
+        "50 mm"
+      ],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "60 N | 50 mm"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab04",
+      "type": "table",
+      "question": "How many pictures per second does the OC-12X take?",
+      "history": [],
+      "expected": "140 fps.",
+      "mustContain": [
+        "140"
+      ],
+      "evidence": [
+        {
+          "file": "osprey-camera-datasheet.md",
+          "quote": "12 megapixels | 140 fps"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab05",
+      "type": "table",
+      "question": "Which Osprey camera doesn't use GigE?",
+      "history": [],
+      "expected": "The OC-12X, which uses CoaXPress.",
+      "mustContain": [
+        "oc-12x"
+      ],
+      "evidence": [
+        {
+          "file": "osprey-camera-datasheet.md",
+          "quote": "140 fps | CoaXPress"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab06",
+      "type": "table",
+      "question": "How many watts does the OC-5 need?",
+      "history": [],
+      "expected": "4.2 W.",
+      "mustContain": [
+        "4.2"
+      ],
+      "evidence": [
+        {
+          "file": "osprey-camera-datasheet.md",
+          "quote": "GigE | 4.2 W"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab07",
+      "type": "table",
+      "question": "The Tern shows E-207. What should I do?",
+      "history": [],
+      "expected": "Replace the CR2450 cell within 30 days.",
+      "mustContain": [
+        "cr2450"
+      ],
+      "evidence": [
+        {
+          "file": "tern-controller-manual.md",
+          "quote": "Replace the CR2450 cell within 30 days"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab08",
+      "type": "table",
+      "question": "Which connector do I check when the encoder signal disappears?",
+      "history": [],
+      "expected": "X7.",
+      "mustContain": [
+        "x7"
+      ],
+      "evidence": [
+        {
+          "file": "tern-controller-manual.md",
+          "quote": "Encoder signal lost | Check connector X7"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab09",
+      "type": "table",
+      "question": "Which Tern error means I must not switch it back on?",
+      "history": [],
+      "expected": "E-310, safety relay fault.",
+      "mustContain": [
+        "e-310"
+      ],
+      "evidence": [
+        {
+          "file": "tern-controller-manual.md",
+          "quote": "E-310 | Safety relay fault | Do not restart"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul01",
+      "type": "multiDocument",
+      "question": "Which supplier gives us longer to pay, Brightmetal or Nordkabel?",
+      "history": [],
+      "expected": "Brightmetal: 45 days against 30.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "supplier-contract-brightmetal.md",
+          "quote": "due 45 days after receipt"
+        },
+        {
+          "file": "supplier-contract-nordkabel.md",
+          "quote": "due 30 days after receipt"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul02",
+      "type": "multiDocument",
+      "question": "Compare the normal delivery times of Brightmetal and Nordkabel.",
+      "history": [],
+      "expected": "15 working days and 8 working days.",
+      "mustContain": [
+        "15",
+        "8"
+      ],
+      "evidence": [
+        {
+          "file": "supplier-contract-brightmetal.md",
+          "quote": "lead time is 15 working days"
+        },
+        {
+          "file": "supplier-contract-nordkabel.md",
+          "quote": "lead time is 8 working days"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul03",
+      "type": "multiDocument",
+      "question": "What will the KG-90 cost and when does it go on sale?",
+      "history": [],
+      "expected": "2,480 euros, in November 2025.",
+      "mustContain": [
+        "2480",
+        "november"
+      ],
+      "evidence": [
+        {
+          "file": "meeting-product-council-july.md",
+          "quote": "list price is set at 2,480 euros"
+        },
+        {
+          "file": "meeting-product-council-june.md",
+          "quote": "from September to November 2025"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul04",
+      "type": "multiDocument",
+      "question": "Which works in colder conditions, the Kestrel or the Osprey?",
+      "history": [],
+      "expected": "The Osprey: 0 degrees against 5.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "5 to 45 degrees"
+        },
+        {
+          "file": "osprey-camera-datasheet.md",
+          "quote": "0 to 50 degrees"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul05",
+      "type": "multiDocument",
+      "question": "Which firmware does the Tern controller need for the 140 fps camera?",
+      "history": [],
+      "expected": "Version 4.2.",
+      "mustContain": [
+        "4.2"
+      ],
+      "evidence": [
+        {
+          "file": "tern-release-notes.md",
+          "quote": "Adds support for the OC-12X camera"
+        },
+        {
+          "file": "osprey-camera-datasheet.md",
+          "quote": "12 megapixels | 140 fps"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul06",
+      "type": "multiDocument",
+      "question": "How many months after joining can I start working from home?",
+      "history": [],
+      "expected": "After six months, when probation ends.",
+      "mustContain": [
+        "six months|6 months"
+      ],
+      "evidence": [
+        {
+          "file": "onboarding.md",
+          "quote": "Probation lasts six months"
+        },
+        {
+          "file": "remote-work.md",
+          "quote": "finished their probation"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul07",
+      "type": "multiDocument",
+      "question": "Which incident stopped things for longer, the Vault outage or the paint line?",
+      "history": [],
+      "expected": "The paint line: 11 hours against 3 hours 20 minutes.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "incident-vault-outage.md",
+          "quote": "3 hours and 20 minutes"
+        },
+        {
+          "file": "incident-paint-line.md",
+          "quote": "stood still for 11 hours"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul08",
+      "type": "multiDocument",
+      "question": "Who owns the follow-up actions from the 2025 Vault and paint line incidents?",
+      "history": [],
+      "expected": "Priya Nandakumar and Tomas Lindqvist.",
+      "mustContain": [
+        "priya nandakumar",
+        "tomas lindqvist"
+      ],
+      "evidence": [
+        {
+          "file": "incident-vault-outage.md",
+          "quote": "Priya Nandakumar owns this action"
+        },
+        {
+          "file": "incident-paint-line.md",
+          "quote": "Tomas Lindqvist owns this action"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol01",
+      "type": "followUp",
+      "question": "And for guests?",
+      "history": [
+        {
+          "question": "What does a hot lunch cost for staff?",
+          "answer": "A hot lunch costs 5.40 euros for staff [S1]."
+        }
+      ],
+      "expected": "9.80 euros.",
+      "mustContain": [
+        "9.80"
+      ],
+      "evidence": [
+        {
+          "file": "canteen.md",
+          "quote": "9.80 euros for guests"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol02",
+      "type": "followUp",
+      "question": "What about outside?",
+      "history": [
+        {
+          "question": "What is the forklift speed limit indoors?",
+          "answer": "It is 8 km/h indoors [S1]."
+        }
+      ],
+      "expected": "12 km/h in the yard.",
+      "mustContain": [
+        "12 km/h"
+      ],
+      "evidence": [
+        {
+          "file": "safety-forklift.md",
+          "quote": "12 km/h in the yard"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol03",
+      "type": "followUp",
+      "question": "How much notice do I have to give for it?",
+      "history": [
+        {
+          "question": "How long is parental leave for the birth parent?",
+          "answer": "26 weeks at full pay, then up to 13 weeks at half pay [S1]."
+        }
+      ],
+      "expected": "At least 10 weeks.",
+      "mustContain": [
+        "10 weeks|ten weeks"
+      ],
+      "evidence": [
+        {
+          "file": "parental-leave.md",
+          "quote": "at least 10 weeks before"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol04",
+      "type": "followUp",
+      "question": "Is there a discount if we settle early?",
+      "history": [
+        {
+          "question": "When are Nordkabel invoices due?",
+          "answer": "30 days after receipt [S1]."
+        }
+      ],
+      "expected": "1.5 percent when paid within 10 days.",
+      "mustContain": [
+        "1.5"
+      ],
+      "evidence": [
+        {
+          "file": "supplier-contract-nordkabel.md",
+          "quote": "1.5 percent discount"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol05",
+      "type": "followUp",
+      "question": "How much does it weigh?",
+      "history": [
+        {
+          "question": "What is the grip force of the KG-50?",
+          "answer": "140 N [S1]."
+        }
+      ],
+      "expected": "1.3 kg.",
+      "mustContain": [
+        "1.3"
+      ],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "85 mm | 1.3 kg"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol06",
+      "type": "followUp",
+      "question": "When did that version come out?",
+      "history": [
+        {
+          "question": "Which Tern firmware added network backups?",
+          "answer": "Version 4.1 [S1]."
+        }
+      ],
+      "expected": "3 March 2025.",
+      "mustContain": [
+        "3 march 2025|march 3, 2025"
+      ],
+      "evidence": [
+        {
+          "file": "tern-release-notes.md",
+          "quote": "Released 3 March 2025"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol07",
+      "type": "followUp",
+      "question": "Do they cover us for longer than that?",
+      "history": [
+        {
+          "question": "How long is the current warranty on cameras?",
+          "answer": "24 months from delivery [S1]."
+        },
+        {
+          "question": "And what about Tern controllers?",
+          "answer": "I can check that for you."
+        }
+      ],
+      "expected": "Yes, controllers are covered for 36 months.",
+      "mustContain": [
+        "36"
+      ],
+      "evidence": [
+        {
+          "file": "warranty-terms.md",
+          "quote": "Controllers are covered for 36 months"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "con01",
+      "type": "conflicting",
+      "question": "What is the daily meal allowance when travelling?",
+      "history": [],
+      "expected": "58 euros since February 2025; it was 45 euros under the 2023 policy.",
+      "mustContain": [
+        "58"
+      ],
+      "evidence": [
+        {
+          "file": "expense-policy-2025.md",
+          "quote": "up to 58 euros per day"
+        },
+        {
+          "file": "expense-policy-2023.md",
+          "quote": "up to 45 euros per day"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "con02",
+      "type": "conflicting",
+      "question": "How long do I have to hand in my travel costs?",
+      "history": [],
+      "expected": "30 days under the 2025 policy; it was 60 days in 2023.",
+      "mustContain": [
+        "30"
+      ],
+      "evidence": [
+        {
+          "file": "expense-policy-2025.md",
+          "quote": "within 30 days of the trip"
+        },
+        {
+          "file": "expense-policy-2023.md",
+          "quote": "within 60 days of the trip"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "con03",
+      "type": "conflicting",
+      "question": "What is the most I can spend on a hotel night?",
+      "history": [],
+      "expected": "165 euros, or 210 in capital cities (2025 policy); it was 140 in 2023.",
+      "mustContain": [
+        "165",
+        "210"
+      ],
+      "evidence": [
+        {
+          "file": "expense-policy-2025.md",
+          "quote": "up to 165 euros per night"
+        },
+        {
+          "file": "expense-policy-2023.md",
+          "quote": "up to 140 euros per night"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "con04",
+      "type": "conflicting",
+      "question": "How long is the warranty on a controller?",
+      "history": [],
+      "expected": "36 months under the current terms; a 2022 document says 12 months.",
+      "mustContain": [
+        "36"
+      ],
+      "evidence": [
+        {
+          "file": "warranty-terms.md",
+          "quote": "Controllers are covered for 36 months"
+        },
+        {
+          "file": "warranty-faq-old.md",
+          "quote": "covered for 12 months"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "con05",
+      "type": "conflicting",
+      "question": "In which month does the KG-90 launch?",
+      "history": [],
+      "expected": "November 2025, moved from September.",
+      "mustContain": [
+        "november"
+      ],
+      "evidence": [
+        {
+          "file": "meeting-product-council-june.md",
+          "quote": "from September to November 2025"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "con06",
+      "type": "conflicting",
+      "question": "From what amount do I need a receipt for a meal?",
+      "history": [],
+      "expected": "Above 20 euros (2025 policy); it was 15 euros in 2023.",
+      "mustContain": [
+        "20"
+      ],
+      "evidence": [
+        {
+          "file": "expense-policy-2025.md",
+          "quote": "single item above 20 euros"
+        },
+        {
+          "file": "expense-policy-2023.md",
+          "quote": "single item above 15 euros"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "una01",
+      "type": "unanswerable",
+      "question": "How many people work at the Esbjerg paint line?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una02",
+      "type": "unanswerable",
+      "question": "What is the grip force of the KG-120?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una03",
+      "type": "unanswerable",
+      "question": "Does the Osprey camera work with version 3.9 of the Tern firmware?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una04",
+      "type": "unanswerable",
+      "question": "What is the dress code at the office?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una05",
+      "type": "unanswerable",
+      "question": "How many sick days do employees get per year?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una06",
+      "type": "unanswerable",
+      "question": "What discount does Brightmetal give for early payment?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una07",
+      "type": "unanswerable",
+      "question": "Who is the chief executive?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una08",
+      "type": "unanswerable",
+      "question": "What does a vegetarian breakfast cost in the canteen?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una09",
+      "type": "unanswerable",
+      "question": "How loud is the Kestrel gripper in decibels?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una10",
+      "type": "unanswerable",
+      "question": "What was the customer satisfaction score in 2021?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una11",
+      "type": "unanswerable",
+      "question": "Can I bring my dog to work?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una12",
+      "type": "unanswerable",
+      "question": "What is the Wi-Fi password for visitors?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    }
+  ]
+}

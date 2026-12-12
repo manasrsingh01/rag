@@ -1,0 +1,10 @@
+[
+{"detectedMediaType": "text/html", "title": "Visitor guide"},
+["title", "", "", "Visitor guide", null],
+["heading", "", "Visitor guide", "Parking", null],
+["paragraph", "", "Visitor guide > Parking", "Visitors park in zone P4. The barrier code changes every Monday.", null],
+["heading", "", "Visitor guide", "Safety shoes", null],
+["paragraph", "", "Visitor guide > Safety shoes", "Size 36 to 48 can be borrowed at reception.", null],
+["table", "", "Visitor guide > Safety shoes", "Day | Opening hours\nFriday | 07:30 to 15:15", [[0, 0, 1, 1, true, "Day"], [0, 1, 1, 1, true, "Opening hours"], [1, 0, 1, 1, false, "Friday"], [1, 1, 1, 1, false, "07:30 to 15:15"]]],
+[]
+]

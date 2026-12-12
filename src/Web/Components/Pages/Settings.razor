@@ -1,0 +1,62 @@
+@page "/settings"
+@implements IDisposable
+@inject ISystemStatus Status
+@inject LibraryService Library
+@inject ChatService Chats
+@inject UiState Ui
+@inject Microsoft.Extensions.Options.IOptions<RagOptions> Options
+
+<PageTitle>Settings · LocalRag</PageTitle>
+
+<div class="page narrow">
+    <h1>Settings</h1>
+
+    <section class="card">
+        <h2>Is everything running?</h2>
+        <ul class="services">
+            @foreach (var s in _services) { <li><span class="dot @(s.Running ? "ok" : "bad")"></span><div><strong>@s.Name</strong><span>@s.Purpose</span></div><span>@(s.Running ? "Running" : "Not running")</span></li> }
+        </ul>
+        @if (_services.Any(s => !s.Running)) { <p class="note error"><Icon Name="warn" />Run <code>./rag start</code> in the project folder.</p> }
+    </section>
+
+    <section class="card">
+        <h2>Search index</h2>
+        @if (_rebuild is { } r) { <p>Rebuilding: @r.Ready of @r.Total documents. Search keeps working.</p><progress max="@Math.Max(1, r.Total)" value="@r.Ready"></progress> @if (r.Failed > 0) { <p class="note error">@r.Failed could not be rebuilt. <button type="button" @onclick="RebuildAsync">Try again</button></p> } }
+        else if (_outdated) { <p>The search settings changed. Rebuild the index to use them.</p><button type="button" class="primary" @onclick="RebuildAsync">Rebuild index</button> }
+        else { <p>Up to date.</p> }
+    </section>
+
+    <section class="card">
+        <h2>Privacy</h2>
+        <p>Your documents, questions, and answers stay on this Mac. The programs that handle them are blocked from the internet.</p>
+        <dl><dt>Library</dt><dd>@Chat.Short(Options.Value.Home)</dd><dt>New collections</dt><dd>@Chat.Short(Options.Value.DocumentsPath)</dd></dl>
+        <p class="hint">The library holds private copies, so search keeps working when an original is moved. Time Machine backups can keep deleted items until those backups expire.</p>
+        <ConfirmButton Class="danger-text" Title="Delete all conversations" Question="Delete every conversation? This cannot be undone." OnConfirm="ClearAsync">Delete all conversations</ConfirmButton>
+    </section>
+
+    <section class="card">
+        <h2>Models and limits</h2>
+        <dl><dt>Embedding model</dt><dd>@Options.Value.EmbedderVersion</dd><dt>Reranking model</dt><dd>@(Options.Value.Reranker.Length == 0 ? "off" : Options.Value.Reranker)</dd><dt>Passages per answer</dt><dd>up to @Options.Value.MaxPassages, or @Options.Value.ContextTokens tokens</dd><dt>Passage size</dt><dd>@Options.Value.ChunkTokens tokens</dd></dl>
+        <p class="hint">These were chosen by measurement. Change them in <code>appsettings.json</code> in the library's app folder. <a href="/openapi/v1.json" target="_blank" rel="noopener">API description</a></p>
+    </section>
+
+    <section class="card"><h2>Shortcuts</h2><dl><dt><kbd>⌘</kbd> <kbd>K</kbd></dt><dd>New question</dd><dt><kbd>/</kbd></dt><dd>Go to the question box</dd><dt><kbd>Shift</kbd> <kbd>Return</kbd></dt><dd>New line</dd><dt><kbd>Esc</kbd></dt><dd>Close the source</dd></dl></section>
+</div>
+
+@code {
+    private IReadOnlyList<ServiceStatus> _services = [];
+    private RebuildStatus? _rebuild;
+    private bool _outdated;
+    private readonly CancellationTokenSource _closed = new();
+
+    protected override async Task OnInitializedAsync() { await LoadAsync(); _ = InvokeAsync(WatchAsync); }
+    private async Task WatchAsync()
+    {
+        try { while (true) { await Task.Delay(_rebuild is null ? 5000 : 1000, _closed.Token); await LoadAsync(); StateHasChanged(); } }
+        catch (OperationCanceledException) { }
+    }
+    private async Task LoadAsync() { _services = await Status.GetAsync(default); _rebuild = await Library.RebuildStatusAsync(default); _outdated = _rebuild is null && await Library.NeedsRebuildAsync(default); }
+    private async Task RebuildAsync() { await Library.StartRebuildAsync(default); await LoadAsync(); }
+    private async Task ClearAsync() { var n = await Chats.DeleteAsync(null, default); Ui.Say($"Deleted {n} {(n == 1 ? "conversation" : "conversations")}."); Ui.ConversationsChanged(); }
+    public void Dispose() => _closed.Cancel();
+}

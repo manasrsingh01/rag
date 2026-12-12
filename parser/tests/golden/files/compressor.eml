@@ -1,0 +1,27 @@
+From: Nadia Brandt <nadia@example.com>
+To: Team <team@example.com>
+Subject: Compressor delivery moved
+Date: Tue, 03 Feb 2026 09:12:00 +0100
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2065660185278694639=="
+
+--===============2065660185278694639==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hello all,
+
+the new compressor arrives on 19 February instead of 12 February.
+The carrier is Holm Logistics, reference HL-88213.
+
+Nadia
+
+--===============2065660185278694639==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="plan.bin"
+MIME-Version: 1.0
+
+YXR0YWNoZWQgd29yZHMgNzc0MQ==
+
+--===============2065660185278694639==--

@@ -1,0 +1,366 @@
+{
+ "collection": "eval",
+ "questions": [
+  {
+   "id": "d01",
+   "type": "multiDocument",
+   "question": "Compare lines L3 and L7: who supervises each, how many operators work there, what is the cycle time, and which cooling fluid is used?",
+   "history": [],
+   "expected": "L3: Sunniva Dahl, 3, 24 seconds, none. L7: Ngozi Adeyemi, 8, 130 seconds, Hydrol 46.",
+   "mustContain": [
+    "sunniva dahl",
+    "ngozi adeyemi",
+    "3|three",
+    "8|eight",
+    "24",
+    "130",
+    "hydrol 46"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Sunniva Dahl"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Ngozi Adeyemi"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 24 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 130 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The machines on this line use Hydrol 46"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d02",
+   "type": "multiDocument",
+   "question": "Of the production lines with more than five operators, which has the shortest cycle time, who supervises it, and which cooling fluid does it use?",
+   "history": [],
+   "expected": "L6, Owen Tierney, Cutmax 7.",
+   "mustContain": [
+    "l6",
+    "owen tierney",
+    "cutmax 7"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "Line L2 makes kestrel housings and is staffed by 6 operators"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "Line L6 makes marlin rollers and is staffed by 7 operators"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "Line L7 makes halden arm joints and is staffed by 8 operators"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 43 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 71 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 130 seconds"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d03",
+   "type": "multiDocument",
+   "question": "Compare the frame rate and power draw of the OC-5, OC-12, and OC-12X cameras.",
+   "history": [],
+   "expected": "75 fps and 4.2 W; 30 fps and 5.1 W; 140 fps and 9.6 W.",
+   "mustContain": [
+    "75",
+    "4.2",
+    "30",
+    "5.1",
+    "140",
+    "9.6"
+   ],
+   "evidence": [
+    {
+     "file": "osprey-camera-datasheet.md",
+     "quote": "OC-12X | 12 megapixels | 140 fps"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d04",
+   "type": "multiDocument",
+   "question": "How long do the Brightmetal and Nordkabel agreements run, and what happens when each one ends?",
+   "history": [],
+   "expected": "Brightmetal 36 months, renews for 12 months unless 90 days' notice is given. Nordkabel 24 months, ends automatically.",
+   "mustContain": [
+    "36",
+    "12",
+    "24"
+   ],
+   "evidence": [
+    {
+     "file": "supplier-contract-brightmetal.md",
+     "quote": "runs for 36 months"
+    },
+    {
+     "file": "supplier-contract-nordkabel.md",
+     "quote": "runs for 24 months"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d05",
+   "type": "multiDocument",
+   "question": "What does a hot lunch cost for staff, how much can I spend on courses each year, and how many paid days can I take for exams?",
+   "history": [],
+   "expected": "5.40 euros, 1,200 euros, five days.",
+   "mustContain": [
+    "5.40|5.4",
+    "1200",
+    "five|5"
+   ],
+   "evidence": [
+    {
+     "file": "canteen.md",
+     "quote": "5.40 euros for staff"
+    },
+    {
+     "file": "training-budget.md",
+     "quote": "1,200 euros a year"
+    },
+    {
+     "file": "training-budget.md",
+     "quote": "five paid days a year"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d06",
+   "type": "multiDocument",
+   "question": "How many weeks at full pay does each parent get, and what does the 2025 policy allow per night for a hotel in a capital city?",
+   "history": [],
+   "expected": "26 and 8 weeks; 210 euros.",
+   "mustContain": [
+    "26",
+    "8|eight",
+    "210"
+   ],
+   "evidence": [
+    {
+     "file": "parental-leave.md",
+     "quote": "26 weeks at full pay"
+    },
+    {
+     "file": "parental-leave.md",
+     "quote": "8 weeks at full pay"
+    },
+    {
+     "file": "expense-policy-2025.md",
+     "quote": "210 euros in capital cities"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d07",
+   "type": "multiDocument",
+   "question": "Which lines use Hydrol 46, who supervises them, and what is the scrap limit of each?",
+   "history": [],
+   "expected": "L2, Jonas Weidmann, 2.0 percent; L7, Ngozi Adeyemi, 0.9 percent.",
+   "mustContain": [
+    "jonas weidmann",
+    "ngozi adeyemi",
+    "2.0|2",
+    "0.9"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The machines on this line use Hydrol 46"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Jonas Weidmann"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Ngozi Adeyemi"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "Scrap must stay below 2.0 percent"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "Scrap must stay below 0.9 percent"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d08",
+   "type": "multiDocument",
+   "question": "How soon does IT start work on priority 1, priority 2, and priority 3 tickets?",
+   "history": [],
+   "expected": "15 minutes, two hours during service hours, next working day.",
+   "mustContain": [
+    "15 minutes",
+    "two hours|2 hours",
+    "next working day"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Work starts within 15 minutes"
+    },
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Work starts within two hours"
+    },
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Work starts on the next working day"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d09",
+   "type": "multiDocument",
+   "question": "How long is the warranty for grippers and for controllers today, and how long was it in 2022?",
+   "history": [],
+   "expected": "24 months, 36 months, and 12 months in 2022.",
+   "mustContain": [
+    "24",
+    "36",
+    "12"
+   ],
+   "evidence": [
+    {
+     "file": "warranty-terms.md",
+     "quote": "covered for 24 months"
+    },
+    {
+     "file": "warranty-terms.md",
+     "quote": "covered for 36 months"
+    },
+    {
+     "file": "warranty-faq-old.md",
+     "quote": "covered for 12 months"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d10",
+   "type": "multiDocument",
+   "question": "Who chaired the product council, which rename did it reject, and who coordinates the Galway move?",
+   "history": [],
+   "expected": "Ingrid Solheim; the Osprey range; Aoife Brennan.",
+   "mustContain": [
+    "ingrid solheim",
+    "osprey",
+    "aoife brennan"
+   ],
+   "evidence": [
+    {
+     "file": "meeting-product-council-july.md",
+     "quote": "rejected the proposal to rename the Osprey range"
+    },
+    {
+     "file": "site-move-galway.md",
+     "quote": "Aoife Brennan coordinates the move"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d11",
+   "type": "multiDocument",
+   "question": "How many of SP-7547 and SP-8768 are in stock, and what does each cost?",
+   "history": [],
+   "expected": "13 at 151.45; 87 at 122.54.",
+   "mustContain": [
+    "13",
+    "151.45",
+    "87",
+    "122.54"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-7547 | Drive belt B5 | F18-3 | 13 | 151.45"
+    },
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-8768 | Control board D9 | B21-4 | 87 | 122.54"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d12",
+   "type": "multiDocument",
+   "question": "What caused the Vault outage, how many people were affected, and which kind of files must be shared through Vault instead of email?",
+   "history": [],
+   "expected": "An expired TLS certificate; about 340; Restricted files.",
+   "mustContain": [
+    "certificate",
+    "340",
+    "restricted"
+   ],
+   "evidence": [
+    {
+     "file": "incident-vault-outage.md",
+     "quote": "An expired TLS certificate"
+    },
+    {
+     "file": "incident-vault-outage.md",
+     "quote": "About 340 people"
+    },
+    {
+     "file": "security-handbook.md",
+     "quote": "Restricted files must never be sent by email"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "d13",
+   "type": "unanswerable",
+   "question": "Compare the hotel limits in the 2019 and the 2021 travel policies.",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "d14",
+   "type": "unanswerable",
+   "question": "Who leads the night shift on L1 and on L2, and what are their phone numbers?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+[
+{"detectedMediaType": "application/pdf", "title": "Delivery note", "pageCount": 2},
+["title", "page 1", "", "Delivery note", null],
+["paragraph", "page 1", "Delivery note", "Supplier: Vestfold Stål AS", null],
+["paragraph", "page 1", "Delivery note", "Delivery note: DN-55120", null],
+["paragraph", "page 1", "Delivery note", "14 plates of steel S355, 12 mm thick", null],
+["paragraph", "page 1", "Delivery note", "Total weight: 3,860 kg", null],
+["paragraph", "page 1", "Delivery note", "Received by: Tuva Nygård", null],
+["paragraph", "page 1", "Delivery note", "Damaged: one plate, corner bent", null],
+["heading", "page 2", "Delivery note", "Conditions", null],
+["paragraph", "page 2", "Delivery note > Conditions", "Claims must be reported within 8 days. Payment is due 45 days after delivery.", null],
+[]
+]

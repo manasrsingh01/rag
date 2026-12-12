@@ -1,0 +1,320 @@
+{
+  "collection": "eval",
+  "questions": [
+    {
+      "id": "fac01",
+      "type": "factual",
+      "question": "How soon after a malfunction claim is approved do I get a new unit?",
+      "history": [],
+      "expected": "Within five working days.",
+      "mustContain": [
+        "five|5"
+      ],
+      "evidence": [
+        {
+          "file": "warranty-terms.md",
+          "quote": "within five working days"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac02",
+      "type": "factual",
+      "question": "Which day do I need to warn the cooks about my nut allergy?",
+      "history": [],
+      "expected": "One day ahead.",
+      "mustContain": [
+        "one day|1 day|day before"
+      ],
+      "evidence": [
+        {
+          "file": "canteen.md",
+          "quote": "one day ahead"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac03",
+      "type": "factual",
+      "question": "What protective gear do I need when refilling a truck battery?",
+      "history": [],
+      "expected": "Goggles and gloves.",
+      "mustContain": [
+        "goggles",
+        "gloves"
+      ],
+      "evidence": [
+        {
+          "file": "safety-forklift.md",
+          "quote": "Wear goggles and gloves"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac04",
+      "type": "factual",
+      "question": "How long does support usually take to answer?",
+      "history": [],
+      "expected": "4 hours on average.",
+      "mustContain": [
+        "4 hours|four hours"
+      ],
+      "evidence": [
+        {
+          "file": "customer-survey.md",
+          "quote": "replies in 4 hours on average"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac05",
+      "type": "factual",
+      "question": "How many electric car charging points are there at Parkmore?",
+      "history": [],
+      "expected": "12.",
+      "mustContain": [
+        "12"
+      ],
+      "evidence": [
+        {
+          "file": "site-move-galway.md",
+          "quote": "12 have chargers"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac06",
+      "type": "factual",
+      "question": "Can I fly business class to a meeting four hours away?",
+      "history": [],
+      "expected": "No. Economy applies to flights under seven hours.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "expense-policy-2025.md",
+          "quote": "Economy class applies to all flights shorter than seven hours"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fac07",
+      "type": "factual",
+      "question": "Is leftover study money added to next year's?",
+      "history": [],
+      "expected": "No, unused money does not carry over.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "training-budget.md",
+          "quote": "Unused money does not carry over"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab01",
+      "type": "table",
+      "question": "What is the heaviest gripper in the Kestrel range?",
+      "history": [],
+      "expected": "The KG-90, at 2.1 kg.",
+      "mustContain": [
+        "kg-90"
+      ],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "110 mm | 2.1 kg"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "tab02",
+      "type": "table",
+      "question": "The drive is too hot and the Tern shows a code. Which one, and how long do I wait?",
+      "history": [],
+      "expected": "E-131; wait ten minutes.",
+      "mustContain": [
+        "e-131",
+        "ten minutes|10 minutes"
+      ],
+      "evidence": [
+        {
+          "file": "tern-controller-manual.md",
+          "quote": "Clean the fan and wait ten minutes"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul01",
+      "type": "multiDocument",
+      "question": "Which of our two supply agreements carries on by itself if nobody does anything?",
+      "history": [],
+      "expected": "Brightmetal's. Nordkabel's ends automatically.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "supplier-contract-brightmetal.md",
+          "quote": "renews for 12 months at a time"
+        },
+        {
+          "file": "supplier-contract-nordkabel.md",
+          "quote": "It ends automatically"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul02",
+      "type": "multiDocument",
+      "question": "Which is better protected against water, the gripper or the camera?",
+      "history": [],
+      "expected": "The Osprey camera: IP67 against IP54.",
+      "mustContain": [],
+      "evidence": [
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "Rated IP54"
+        },
+        {
+          "file": "osprey-camera-datasheet.md",
+          "quote": "Rated IP67"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "mul03",
+      "type": "multiDocument",
+      "question": "What discount do distributors get on the KG-90, and how much can it lift?",
+      "history": [],
+      "expected": "22 percent, and 9 kg.",
+      "mustContain": [
+        "22",
+        "9|9.0"
+      ],
+      "evidence": [
+        {
+          "file": "meeting-product-council-july.md",
+          "quote": "Distributors receive 22 percent off"
+        },
+        {
+          "file": "kestrel-gripper-datasheet.md",
+          "quote": "KG-90 | 9.0 kg"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol01",
+      "type": "followUp",
+      "question": "And for controllers?",
+      "history": [
+        {
+          "question": "How long is the warranty on grippers under the current terms?",
+          "answer": "24 months from delivery [S1]."
+        }
+      ],
+      "expected": "36 months.",
+      "mustContain": [
+        "36"
+      ],
+      "evidence": [
+        {
+          "file": "warranty-terms.md",
+          "quote": "Controllers are covered for 36 months"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "fol02",
+      "type": "followUp",
+      "question": "What did it cost us?",
+      "history": [
+        {
+          "question": "How long did the paint line in Esbjerg stand still?",
+          "answer": "It stood still for 11 hours [S1]."
+        }
+      ],
+      "expected": "About 86,000 euros.",
+      "mustContain": [
+        "86000"
+      ],
+      "evidence": [
+        {
+          "file": "incident-paint-line.md",
+          "quote": "86,000 euros"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "una01",
+      "type": "unanswerable",
+      "question": "How much does a spare battery for the forklift cost?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una02",
+      "type": "unanswerable",
+      "question": "Who is the contact person at Brightmetal?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una03",
+      "type": "unanswerable",
+      "question": "What is the waterproof rating of the Tern controller?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una04",
+      "type": "unanswerable",
+      "question": "How many weeks of leave does a grandparent get?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una05",
+      "type": "unanswerable",
+      "question": "What was our electricity use in 2022?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    },
+    {
+      "id": "una06",
+      "type": "unanswerable",
+      "question": "Which hotel does the travel desk recommend in Berlin?",
+      "history": [],
+      "expected": "",
+      "mustContain": [],
+      "evidence": [],
+      "approved": true
+    }
+  ]
+}

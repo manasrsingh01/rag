@@ -1,0 +1,10 @@
+[
+{"detectedMediaType": "application/pdf", "title": "Crane inspection report", "pageCount": 3},
+["title", "page 1", "", "Crane inspection report", null],
+["paragraph", "page 1", "Crane inspection report", "The crane at dock 3 was inspected on 9 May 2026. The load limit stays at 12.5 tonnes.", null],
+["heading", "page 2", "Crane inspection report", "Signed appendix", null],
+["paragraph", "page 2", "Crane inspection report > Signed appendix", "Wire rope replaced on 11 May 2026. Signed by Mikkel Thorsen.", null],
+["heading", "page 3", "Crane inspection report", "Follow-up", null],
+["paragraph", "page 3", "Crane inspection report > Follow-up", "The next inspection is due in May 2027. Costs are charged to cost centre 4410.", null],
+[]
+]

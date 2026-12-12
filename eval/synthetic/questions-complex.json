@@ -1,0 +1,351 @@
+{
+ "collection": "eval",
+ "questions": [
+  {
+   "id": "c01",
+   "type": "multiDocument",
+   "question": "Compare production lines L1 and L6: who supervises each, how many operators do they need, what cooling fluid do they use, and which one has the shorter cycle time?",
+   "history": [],
+   "expected": "L1: Marta Oyelaran, 4 operators, Hydrol 32, 38 seconds (shorter). L6: Owen Tierney, 7 operators, Cutmax 7, 43 seconds.",
+   "mustContain": [
+    "marta oyelaran",
+    "owen tierney",
+    "4|four",
+    "7|seven",
+    "hydrol 32",
+    "cutmax 7",
+    "38"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Marta Oyelaran"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Owen Tierney"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The machines on this line use Hydrol 32"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 38 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 43 seconds"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c02",
+   "type": "multiDocument",
+   "question": "Among all production lines that use no cooling fluid, which one has the lowest scrap limit, who supervises it, and what is its cycle time? If that whole team cannot work because of an IT problem at 20:00 on a Friday and there is no workaround, when will IT start working on it at the latest?",
+   "history": [],
+   "expected": "L4 (0.4 percent), Rafael Quintero, 52 seconds. Priority 2 starts within two hours during service hours, so Monday by 09:00.",
+   "mustContain": [
+    "l4",
+    "rafael quintero",
+    "52"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "Scrap must stay below 0.4 percent"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Rafael Quintero"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 52 seconds"
+    },
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Work starts within two hours during service hours"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c03",
+   "type": "multiDocument",
+   "question": "How did the daily meal limit and the hotel limit change between the 2023 and the 2025 expense policy?",
+   "history": [],
+   "expected": "Meals from 45 to 58 euros; hotels from 140 to 165 euros.",
+   "mustContain": [
+    "45",
+    "58",
+    "140",
+    "165"
+   ],
+   "evidence": [
+    {
+     "file": "expense-policy-2023.md",
+     "quote": "up to 45 euros per day"
+    },
+    {
+     "file": "expense-policy-2025.md",
+     "quote": "up to 58 euros per day"
+    },
+    {
+     "file": "expense-policy-2023.md",
+     "quote": "up to 140 euros per night"
+    },
+    {
+     "file": "expense-policy-2025.md",
+     "quote": "up to 165 euros per night"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c04",
+   "type": "multiDocument",
+   "question": "Compare Brightmetal and Nordkabel: what is the standard lead time and how long do we have to pay an invoice?",
+   "history": [],
+   "expected": "Brightmetal 15 working days and 45 days; Nordkabel 8 working days and 30 days.",
+   "mustContain": [
+    "15",
+    "45",
+    "8|eight",
+    "30"
+   ],
+   "evidence": [
+    {
+     "file": "supplier-contract-brightmetal.md",
+     "quote": "Standard lead time is 15 working days"
+    },
+    {
+     "file": "supplier-contract-brightmetal.md",
+     "quote": "due 45 days after receipt"
+    },
+    {
+     "file": "supplier-contract-nordkabel.md",
+     "quote": "Standard lead time is 8 working days"
+    },
+    {
+     "file": "supplier-contract-nordkabel.md",
+     "quote": "due 30 days after receipt"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c05",
+   "type": "multiDocument",
+   "question": "How long did the paint line stoppage and the Vault outage last, and who owns the follow-up action for each?",
+   "history": [],
+   "expected": "11 hours, Tomas Lindqvist; 3 hours 20 minutes, Priya Nandakumar.",
+   "mustContain": [
+    "11",
+    "tomas lindqvist",
+    "20",
+    "priya nandakumar"
+   ],
+   "evidence": [
+    {
+     "file": "incident-paint-line.md",
+     "quote": "stood still for 11 hours"
+    },
+    {
+     "file": "incident-paint-line.md",
+     "quote": "Tomas Lindqvist owns"
+    },
+    {
+     "file": "incident-vault-outage.md",
+     "quote": "3 hours and 20 minutes"
+    },
+    {
+     "file": "incident-vault-outage.md",
+     "quote": "Priya Nandakumar owns"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c06",
+   "type": "multiDocument",
+   "question": "Who supervises lines L2, L5, and L8, and what does each line make?",
+   "history": [],
+   "expected": "L2 Jonas Weidmann, Kestrel housings; L5 Beatrix Holm, Tern enclosures; L8 Piotr Zawadzki, Halden cable sets.",
+   "mustContain": [
+    "jonas weidmann",
+    "beatrix holm",
+    "piotr zawadzki",
+    "housings",
+    "enclosures",
+    "cable sets"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Jonas Weidmann"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Beatrix Holm"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Piotr Zawadzki"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c07",
+   "type": "multiDocument",
+   "question": "Which production lines use Cutmax 7, and what is the cycle time of each of them?",
+   "history": [],
+   "expected": "L5 (95 seconds) and L6 (43 seconds).",
+   "mustContain": [
+    "l5",
+    "l6",
+    "95",
+    "43"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The machines on this line use Cutmax 7"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 95 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 43 seconds"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c08",
+   "type": "multiDocument",
+   "question": "I start next month. When does my laptop arrive, which courses must I take in the first month, and when may I work from home?",
+   "history": [],
+   "expected": "Three working days before the start; safety and security courses; after probation, which is six months.",
+   "mustContain": [
+    "three|3",
+    "safety",
+    "security",
+    "probation"
+   ],
+   "evidence": [
+    {
+     "file": "onboarding.md",
+     "quote": "three working days before you start"
+    },
+    {
+     "file": "onboarding.md",
+     "quote": "Complete the safety course and the security course"
+    },
+    {
+     "file": "remote-work.md",
+     "quote": "finished their probation may work from home"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c09",
+   "type": "multiDocument",
+   "question": "What should I do when a controller shows E-104 and when it shows E-310, and which firmware version added network backup of programs?",
+   "history": [],
+   "expected": "E-104: check connector X7. E-310: do not restart, call service. Version 4.1.",
+   "mustContain": [
+    "x7",
+    "service",
+    "4.1"
+   ],
+   "evidence": [
+    {
+     "file": "tern-controller-manual.md",
+     "quote": "Check connector X7"
+    },
+    {
+     "file": "tern-release-notes.md",
+     "quote": "Programs can now be backed up over the network"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c10",
+   "type": "multiDocument",
+   "question": "What do parts SP-7251 and SP-9323 cost, and on which shelves are they?",
+   "history": [],
+   "expected": "31.41 on E01-5; 301.39 on B29-4.",
+   "mustContain": [
+    "31.41",
+    "E01-5",
+    "301.39",
+    "B29-4"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-7251 | Motor brake A4 | E01-5 | 10 | 31.41"
+    },
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-9323 | Drive belt F8 | B29-4 | 27 | 301.39"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c11",
+   "type": "multiDocument",
+   "question": "What is the KG-90's grip force and list price, and when will it be launched?",
+   "history": [],
+   "expected": "235 N, 2,480 euros, November 2025.",
+   "mustContain": [
+    "235",
+    "2480",
+    "november"
+   ],
+   "evidence": [
+    {
+     "file": "kestrel-gripper-datasheet.md",
+     "quote": "KG-90 | 9.0 kg | 235 N"
+    },
+    {
+     "file": "meeting-product-council-july.md",
+     "quote": "set at 2,480 euros"
+    },
+    {
+     "file": "meeting-product-council-june.md",
+     "quote": "from September to November 2025"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "c12",
+   "type": "unanswerable",
+   "question": "Compare the cycle time and the supervisor of lines L9 and L10.",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "c13",
+   "type": "unanswerable",
+   "question": "What did the Galway move cost in total, and which supplier sent the largest invoice for it?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  }
+ ]
+}

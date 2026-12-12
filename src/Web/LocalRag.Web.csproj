@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup><InternalsVisibleTo Include="LocalRag.Tests" /></ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Application/LocalRag.Application.csproj" />
+  </ItemGroup>
+</Project>

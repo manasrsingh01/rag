@@ -1,0 +1,18 @@
+@if (_asking)
+{
+    <span class="confirm"><span>@Question</span><button type="button" class="danger" @onclick="ConfirmAsync">@Action</button><button type="button" @onclick="() => _asking = false">Keep</button></span>
+}
+else
+{
+    <button type="button" class="@Class" title="@Title" aria-label="@Title" @onclick="() => _asking = true" @onclick:stopPropagation="true" @onclick:preventDefault="true">@ChildContent</button>
+}
+@code {
+    [Parameter] public string Class { get; set; } = "quiet";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Question { get; set; } = "Delete?";
+    [Parameter] public string Action { get; set; } = "Delete";
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private bool _asking;
+    private async Task ConfirmAsync() { _asking = false; await OnConfirm.InvokeAsync(); }
+}

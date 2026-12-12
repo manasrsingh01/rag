@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["_content/LocalRag.Web/app.css"]" />
+    <link rel="icon" type="image/svg+xml" href="@Assets["_content/LocalRag.Web/icon.svg"]" />
+    <HeadOutlet @rendermode="Mode" />
+</head>
+<body>
+    <Routes @rendermode="Mode" />
+    <dialog id="components-reconnect-modal"><p>LocalRag is not responding.</p><p>If it was stopped, run <code>./rag start</code>. This page reconnects by itself.</p></dialog>
+    <script src="@Assets["_content/LocalRag.Web/app.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>
+@code {
+    private static readonly InteractiveServerRenderMode Mode = new(prerender: false);
+}

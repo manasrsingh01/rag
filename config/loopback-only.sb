@@ -1,0 +1,9 @@
+; macOS sandbox profile: the process can only talk to this Mac.
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket (subpath (param "LOCALRAG_DIR"))))
+(deny network-bind)
+(allow network-bind (local ip "localhost:*"))
+(allow network-bind (local unix-socket))

@@ -1,0 +1,12 @@
+[
+{"detectedMediaType": "application/vnd.openxmlformats-officedocument.presentationml.presentation", "title": "Solvang Plant Opening", "pageCount": 3},
+["title", "slide 1", "", "Solvang Plant Opening", null],
+["paragraph", "slide 1", "Solvang Plant Opening", "Steering group, March 2026", null],
+["title", "slide 2", "", "Milestones", null],
+["listItem", "slide 2", "Milestones", "The roof is closed on 14 April 2026.", null],
+["listItem", "slide 2", "Milestones", "The first robot arrives on 2 June 2026.", null],
+["paragraph", "slide 2", "Milestones", "Say that the crane permit is still open with the city.", null],
+["title", "slide 3", "", "Budget by area", null],
+["table", "slide 3", "Budget by area", "Area | Budget (EUR) | Owner\nBuilding | 2,400,000 | Ingrid Solheim\nRobots | 1,150,000 | Pavel Dvorak\nTraining | 180,000 | Lina Haddad", [[0, 0, 1, 1, true, "Area"], [0, 1, 1, 1, true, "Budget (EUR)"], [0, 2, 1, 1, true, "Owner"], [1, 0, 1, 1, false, "Building"], [1, 1, 1, 1, false, "2,400,000"], [1, 2, 1, 1, false, "Ingrid Solheim"], [2, 0, 1, 1, false, "Robots"], [2, 1, 1, 1, false, "1,150,000"], [2, 2, 1, 1, false, "Pavel Dvorak"], [3, 0, 1, 1, false, "Training"], [3, 1, 1, 1, false, "180,000"], [3, 2, 1, 1, false, "Lina Haddad"]]],
+[]
+]

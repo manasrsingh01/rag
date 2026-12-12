@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "parserVersion": "example-1",
+  "jobId": "3f2b8c1e-5a7d-4e90-8b16-2c9d4f6a7e01",
+  "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": "partial",
+  "metadata": {
+    "detectedMediaType": "application/pdf",
+    "title": "Example Equipment Policy",
+    "language": "en",
+    "pageCount": 3
+  },
+  "blocks": [
+    {
+      "order": 0,
+      "type": "heading",
+      "text": "Replacement schedule",
+      "headingPath": ["Example Equipment Policy"],
+      "headingLevel": 2,
+      "location": { "page": 1, "boundingBox": { "left": 0.1, "top": 0.12, "right": 0.6, "bottom": 0.15 } }
+    },
+    {
+      "order": 1,
+      "type": "table",
+      "text": "Item | Years\nLaptop | 4",
+      "headingPath": ["Example Equipment Policy", "Replacement schedule"],
+      "location": { "page": 1 },
+      "table": {
+        "rowCount": 2,
+        "columnCount": 2,
+        "cells": [
+          { "row": 0, "column": 0, "isHeader": true, "text": "Item" },
+          { "row": 0, "column": 1, "isHeader": true, "text": "Years" },
+          { "row": 1, "column": 0, "text": "Laptop" },
+          { "row": 1, "column": 1, "text": "4" }
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "type": "paragraph",
+      "text": "Approved by the facilities team.",
+      "headingPath": ["Example Equipment Policy", "Replacement schedule"],
+      "location": { "page": 2 },
+      "ocrConfidence": 0.93
+    }
+  ],
+  "warnings": [],
+  "errors": [{ "code": "page_parse_failed", "message": "Page could not be read.", "page": 3 }]
+}

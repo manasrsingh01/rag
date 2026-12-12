@@ -1,0 +1,13 @@
+# Keeps every port of the parser's virtual machine on this Mac. Without it, Colima opens them to the whole network.
+# The first matching rule wins, and these come before Colima's own rules.
+portForwards:
+  - guestIPMustBeZero: false
+    guestIP: 0.0.0.0
+    guestPort: 53
+    proto: any
+    ignore: true
+  - guestIPMustBeZero: false
+    guestIP: 0.0.0.0
+    guestPortRange: [1, 65535]
+    hostIP: 127.0.0.1
+    proto: any

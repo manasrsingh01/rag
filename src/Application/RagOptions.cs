@@ -1,0 +1,77 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace LocalRag.Application;
+
+public sealed class RagOptions
+{
+    [Required] public string Home { get; set; } = Environment.GetEnvironmentVariable("RAG_HOME") is { Length: > 0 } home
+        ? home : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/LocalRag");
+    [Range(1, 65535)] public int ChatPort { get; set; } = 8081;
+    [Range(1, 65535)] public int EmbeddingPort { get; set; } = 8082;
+    [Range(1, 65535)] public int QdrantGrpcPort { get; set; } = 6334;
+    [Range(1, 65535)] public int QdrantHttpPort { get; set; } = 6333;
+
+    /// <summary>The web interface and API. Always on 127.0.0.1.</summary>
+    [Range(1024, 65535)] public int WebPort { get; set; } = 5210;
+
+    [Required] public string ChatModel { get; set; } = "chat";
+    [Required] public string EmbeddingModel { get; set; } = "embed";
+    /// <summary>Identifies the embedding model in the index. Changing it requires a new index.</summary>
+    [Required] public string EmbedderVersion { get; set; } = "bge-m3-q8_0@9eba04c5";
+    [Range(8, 8192)] public int Dimensions { get; set; } = 1024;
+    [Range(1, 128)] public int EmbeddingBatch { get; set; } = 16;
+
+    [Range(50, 4000)] public int ChunkTokens { get; set; } = 500;
+    [Range(0, 500)] public int OverlapTokens { get; set; } = 60;
+
+    /// <summary>Hits taken from each kind of search before they are combined.</summary>
+    [Range(1, 500)] public int SearchDepth { get; set; } = 50;
+    /// <summary>Combined hits that are kept, and reranked if a reranker is used.</summary>
+    [Range(1, 200)] public int SearchLimit { get; set; } = 20;
+    /// <summary>A name from <see cref="Rerankers"/>, or empty for none.</summary>
+    public string Reranker { get; set; } = "qwen3";
+    /// <summary>Raised from 6 in Phase 3. Long passages reach the token limit below first.</summary>
+    [Range(1, 50)] public int MaxPassages { get; set; } = 12;
+    /// <summary>After the first few passages, those that the reranker finds less relevant than this are left out.</summary>
+    [Range(0.0, 1.0)] public double MinRelevance { get; set; } = 0.001;
+    [Range(1, 50)] public int SurePassages { get; set; } = 3;
+    [Range(100, 100_000)] public int ContextTokens { get; set; } = 4000;
+    [Range(50, 100_000)] public int MaxSectionTokens { get; set; } = 1000;
+    /// <summary>Below this similarity the question is refused without asking the model. Calibrated in Phase 2.</summary>
+    [Range(-1.0, 1.0)] public double MinScore { get; set; } = 0.35;
+    [Range(16, 8192)] public int MaxAnswerTokens { get; set; } = 700;
+
+    [Range(1, 10)] public int MaxAttempts { get; set; } = 3;
+    [Range(1, 20_000)] public int MaxPages { get; set; } = 5000;
+    [Range(1, 86_400)] public int ParseTimeoutSeconds { get; set; } = 3600;
+    [Range(1, long.MaxValue)] public long MaxFileBytes { get; set; } = 500_000_000;
+    [Range(1, long.MaxValue)] public long MaxParserOutputBytes { get; set; } = 500_000_000;
+
+    /// <summary>Models that "rag eval embedders" compares. The query prefixes follow each model's documentation.</summary>
+    public List<EmbedderProfile> Embedders { get; set; } =
+    [
+        new("bge-m3", 8082, ""),
+        new("qwen3-0.6b", 8083, QwenQuery),
+        new("qwen3-4b", 8084, QwenQuery),
+    ];
+    /// <summary>Models that "rag eval search" compares.</summary>
+    public List<RerankerProfile> Rerankers { get; set; } = [new("bge", 8085), new("qwen3", 8086)];
+    private const string QwenQuery = "Instruct: Given a question, retrieve passages from documents that answer it\nQuery: ";
+
+    /// <summary>When this differs from the active index, "rag reindex" builds a new one.</summary>
+    public string IndexRecipe => $"{Chunker.Version}/{ChunkTokens}/{OverlapTokens}/{KeywordEncoder.Version}";
+
+    public string EvalPath => Path.Combine(Home, "eval");
+    public string DatabasePath => Path.Combine(Home, "rag.db");
+    public string FilesPath => Path.Combine(Home, "files");
+    public string JobsPath => Path.Combine(Home, "jobs");
+    /// <summary>New collections get a folder in here. Kept out of Documents, where macOS would ask for permission first.</summary>
+    [Required] public string DocumentsPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "LocalRag");
+    /// <summary>Lets programs use the API, and "rag open" sign in.</summary>
+    public string ApiKeyPath => Path.Combine(Home, "secrets/api.key");
+    public string CookieKeysPath => Path.Combine(Home, "secrets/cookies");
+    public string ServiceKeyPath => Path.Combine(Home, "secrets/services.key");
+}
+
+public sealed record EmbedderProfile(string Name, int Port, string QueryPrefix);
+public sealed record RerankerProfile(string Name, int Port);

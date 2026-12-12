@@ -1,0 +1,1705 @@
+{
+ "collection": "eval",
+ "questions": [
+  {
+   "id": "x000",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 0?",
+   "history": [],
+   "expected": "20",
+   "mustContain": [
+    "20"
+   ],
+   "evidence": [
+    {
+     "file": "000.pdf",
+     "quote": "to 20 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x001",
+   "type": "factual",
+   "question": "How many days of annual leave do Bodmin employees get under the 2001 policy?",
+   "history": [],
+   "expected": "11",
+   "mustContain": [
+    "11"
+   ],
+   "evidence": [
+    {
+     "file": "001.pdf",
+     "quote": "receive 11 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x002",
+   "type": "factual",
+   "question": "How long did incident HX-4002 stop the line?",
+   "history": [],
+   "expected": "32",
+   "mustContain": [
+    "32"
+   ],
+   "evidence": [
+    {
+     "file": "002.pdf",
+     "quote": "for 32 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x003",
+   "type": "table",
+   "question": "How many units did Dunmore ship in Q3 according to the 2003 shipping summary?",
+   "history": [],
+   "expected": "303",
+   "mustContain": [
+    "303"
+   ],
+   "evidence": [
+    {
+     "file": "003.pdf",
+     "quote": "Q3 | 303"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x004",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 4?",
+   "history": [],
+   "expected": "24",
+   "mustContain": [
+    "24"
+   ],
+   "evidence": [
+    {
+     "file": "004.pdf",
+     "quote": "to 24 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x005",
+   "type": "factual",
+   "question": "How many days of annual leave do Falun employees get under the 2005 policy?",
+   "history": [],
+   "expected": "15",
+   "mustContain": [
+    "15"
+   ],
+   "evidence": [
+    {
+     "file": "005.pdf",
+     "quote": "receive 15 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x006",
+   "type": "factual",
+   "question": "How long did incident HX-4006 stop the line?",
+   "history": [],
+   "expected": "36",
+   "mustContain": [
+    "36"
+   ],
+   "evidence": [
+    {
+     "file": "006.pdf",
+     "quote": "for 36 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x007",
+   "type": "table",
+   "question": "How many units did Hobro ship in Q3 according to the 2007 shipping summary?",
+   "history": [],
+   "expected": "307",
+   "mustContain": [
+    "307"
+   ],
+   "evidence": [
+    {
+     "file": "007.pdf",
+     "quote": "Q3 | 307"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x008",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 8?",
+   "history": [],
+   "expected": "28",
+   "mustContain": [
+    "28"
+   ],
+   "evidence": [
+    {
+     "file": "008.pdf",
+     "quote": "to 28 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x009",
+   "type": "factual",
+   "question": "How many days of annual leave do Jelling employees get under the 2009 policy?",
+   "history": [],
+   "expected": "19",
+   "mustContain": [
+    "19"
+   ],
+   "evidence": [
+    {
+     "file": "009.pdf",
+     "quote": "receive 19 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x010",
+   "type": "factual",
+   "question": "How long did incident HX-4010 stop the line?",
+   "history": [],
+   "expected": "40",
+   "mustContain": [
+    "40"
+   ],
+   "evidence": [
+    {
+     "file": "010.pdf",
+     "quote": "for 40 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x011",
+   "type": "table",
+   "question": "How many units did Bodmin ship in Q3 according to the 2011 shipping summary?",
+   "history": [],
+   "expected": "311",
+   "mustContain": [
+    "311"
+   ],
+   "evidence": [
+    {
+     "file": "011.pdf",
+     "quote": "Q3 | 311"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x012",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 12?",
+   "history": [],
+   "expected": "32",
+   "mustContain": [
+    "32"
+   ],
+   "evidence": [
+    {
+     "file": "012.pdf",
+     "quote": "to 32 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x013",
+   "type": "factual",
+   "question": "How many days of annual leave do Dunmore employees get under the 2013 policy?",
+   "history": [],
+   "expected": "23",
+   "mustContain": [
+    "23"
+   ],
+   "evidence": [
+    {
+     "file": "013.pdf",
+     "quote": "receive 23 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x014",
+   "type": "factual",
+   "question": "How long did incident HX-4014 stop the line?",
+   "history": [],
+   "expected": "44",
+   "mustContain": [
+    "44"
+   ],
+   "evidence": [
+    {
+     "file": "014.pdf",
+     "quote": "for 44 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x015",
+   "type": "table",
+   "question": "How many units did Falun ship in Q3 according to the 2015 shipping summary?",
+   "history": [],
+   "expected": "315",
+   "mustContain": [
+    "315"
+   ],
+   "evidence": [
+    {
+     "file": "015.pdf",
+     "quote": "Q3 | 315"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x016",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 16?",
+   "history": [],
+   "expected": "36",
+   "mustContain": [
+    "36"
+   ],
+   "evidence": [
+    {
+     "file": "016.pdf",
+     "quote": "to 36 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x017",
+   "type": "factual",
+   "question": "How many days of annual leave do Hobro employees get under the 2017 policy?",
+   "history": [],
+   "expected": "27",
+   "mustContain": [
+    "27"
+   ],
+   "evidence": [
+    {
+     "file": "017.pdf",
+     "quote": "receive 27 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x018",
+   "type": "factual",
+   "question": "How long did incident HX-4018 stop the line?",
+   "history": [],
+   "expected": "48",
+   "mustContain": [
+    "48"
+   ],
+   "evidence": [
+    {
+     "file": "018.pdf",
+     "quote": "for 48 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x019",
+   "type": "table",
+   "question": "How many units did Jelling ship in Q3 according to the 2019 shipping summary?",
+   "history": [],
+   "expected": "319",
+   "mustContain": [
+    "319"
+   ],
+   "evidence": [
+    {
+     "file": "019.pdf",
+     "quote": "Q3 | 319"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x020",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 20?",
+   "history": [],
+   "expected": "40",
+   "mustContain": [
+    "40"
+   ],
+   "evidence": [
+    {
+     "file": "020.pdf",
+     "quote": "to 40 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x021",
+   "type": "factual",
+   "question": "How many days of annual leave do Bodmin employees get under the 2021 policy?",
+   "history": [],
+   "expected": "31",
+   "mustContain": [
+    "31"
+   ],
+   "evidence": [
+    {
+     "file": "021.pdf",
+     "quote": "receive 31 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x022",
+   "type": "factual",
+   "question": "How long did incident HX-4022 stop the line?",
+   "history": [],
+   "expected": "52",
+   "mustContain": [
+    "52"
+   ],
+   "evidence": [
+    {
+     "file": "022.pdf",
+     "quote": "for 52 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x023",
+   "type": "table",
+   "question": "How many units did Dunmore ship in Q3 according to the 2023 shipping summary?",
+   "history": [],
+   "expected": "323",
+   "mustContain": [
+    "323"
+   ],
+   "evidence": [
+    {
+     "file": "023.pdf",
+     "quote": "Q3 | 323"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x024",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 24?",
+   "history": [],
+   "expected": "44",
+   "mustContain": [
+    "44"
+   ],
+   "evidence": [
+    {
+     "file": "024.pdf",
+     "quote": "to 44 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x025",
+   "type": "factual",
+   "question": "How many days of annual leave do Falun employees get under the 2025 policy?",
+   "history": [],
+   "expected": "35",
+   "mustContain": [
+    "35"
+   ],
+   "evidence": [
+    {
+     "file": "025.pdf",
+     "quote": "receive 35 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x026",
+   "type": "factual",
+   "question": "How long did incident HX-4026 stop the line?",
+   "history": [],
+   "expected": "56",
+   "mustContain": [
+    "56"
+   ],
+   "evidence": [
+    {
+     "file": "026.pdf",
+     "quote": "for 56 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x027",
+   "type": "table",
+   "question": "How many units did Hobro ship in Q3 according to the 2027 shipping summary?",
+   "history": [],
+   "expected": "327",
+   "mustContain": [
+    "327"
+   ],
+   "evidence": [
+    {
+     "file": "027.pdf",
+     "quote": "Q3 | 327"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x028",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 28?",
+   "history": [],
+   "expected": "48",
+   "mustContain": [
+    "48"
+   ],
+   "evidence": [
+    {
+     "file": "028.pdf",
+     "quote": "to 48 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x029",
+   "type": "factual",
+   "question": "How many days of annual leave do Jelling employees get under the 2029 policy?",
+   "history": [],
+   "expected": "39",
+   "mustContain": [
+    "39"
+   ],
+   "evidence": [
+    {
+     "file": "029.pdf",
+     "quote": "receive 39 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x030",
+   "type": "factual",
+   "question": "How long did incident HX-4030 stop the line?",
+   "history": [],
+   "expected": "60",
+   "mustContain": [
+    "60"
+   ],
+   "evidence": [
+    {
+     "file": "030.pdf",
+     "quote": "for 60 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x031",
+   "type": "table",
+   "question": "How many units did Bodmin ship in Q3 according to the 2031 shipping summary?",
+   "history": [],
+   "expected": "331",
+   "mustContain": [
+    "331"
+   ],
+   "evidence": [
+    {
+     "file": "031.pdf",
+     "quote": "Q3 | 331"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x032",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 32?",
+   "history": [],
+   "expected": "52",
+   "mustContain": [
+    "52"
+   ],
+   "evidence": [
+    {
+     "file": "032.pdf",
+     "quote": "to 52 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x033",
+   "type": "factual",
+   "question": "How many days of annual leave do Dunmore employees get under the 2033 policy?",
+   "history": [],
+   "expected": "43",
+   "mustContain": [
+    "43"
+   ],
+   "evidence": [
+    {
+     "file": "033.pdf",
+     "quote": "receive 43 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x034",
+   "type": "factual",
+   "question": "How long did incident HX-4034 stop the line?",
+   "history": [],
+   "expected": "64",
+   "mustContain": [
+    "64"
+   ],
+   "evidence": [
+    {
+     "file": "034.pdf",
+     "quote": "for 64 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x035",
+   "type": "table",
+   "question": "How many units did Falun ship in Q3 according to the 2035 shipping summary?",
+   "history": [],
+   "expected": "335",
+   "mustContain": [
+    "335"
+   ],
+   "evidence": [
+    {
+     "file": "035.pdf",
+     "quote": "Q3 | 335"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x036",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 36?",
+   "history": [],
+   "expected": "56",
+   "mustContain": [
+    "56"
+   ],
+   "evidence": [
+    {
+     "file": "036.pdf",
+     "quote": "to 56 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x037",
+   "type": "factual",
+   "question": "How many days of annual leave do Hobro employees get under the 2037 policy?",
+   "history": [],
+   "expected": "47",
+   "mustContain": [
+    "47"
+   ],
+   "evidence": [
+    {
+     "file": "037.pdf",
+     "quote": "receive 47 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x038",
+   "type": "factual",
+   "question": "How long did incident HX-4038 stop the line?",
+   "history": [],
+   "expected": "68",
+   "mustContain": [
+    "68"
+   ],
+   "evidence": [
+    {
+     "file": "038.pdf",
+     "quote": "for 68 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x039",
+   "type": "table",
+   "question": "How many units did Jelling ship in Q3 according to the 2039 shipping summary?",
+   "history": [],
+   "expected": "339",
+   "mustContain": [
+    "339"
+   ],
+   "evidence": [
+    {
+     "file": "039.pdf",
+     "quote": "Q3 | 339"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x040",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 40?",
+   "history": [],
+   "expected": "60",
+   "mustContain": [
+    "60"
+   ],
+   "evidence": [
+    {
+     "file": "040.pdf",
+     "quote": "to 60 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x041",
+   "type": "factual",
+   "question": "How many days of annual leave do Bodmin employees get under the 2041 policy?",
+   "history": [],
+   "expected": "51",
+   "mustContain": [
+    "51"
+   ],
+   "evidence": [
+    {
+     "file": "041.pdf",
+     "quote": "receive 51 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x042",
+   "type": "factual",
+   "question": "How long did incident HX-4042 stop the line?",
+   "history": [],
+   "expected": "72",
+   "mustContain": [
+    "72"
+   ],
+   "evidence": [
+    {
+     "file": "042.pdf",
+     "quote": "for 72 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x043",
+   "type": "table",
+   "question": "How many units did Dunmore ship in Q3 according to the 2043 shipping summary?",
+   "history": [],
+   "expected": "343",
+   "mustContain": [
+    "343"
+   ],
+   "evidence": [
+    {
+     "file": "043.pdf",
+     "quote": "Q3 | 343"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x044",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 44?",
+   "history": [],
+   "expected": "64",
+   "mustContain": [
+    "64"
+   ],
+   "evidence": [
+    {
+     "file": "044.pdf",
+     "quote": "to 64 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x045",
+   "type": "factual",
+   "question": "How many days of annual leave do Falun employees get under the 2045 policy?",
+   "history": [],
+   "expected": "55",
+   "mustContain": [
+    "55"
+   ],
+   "evidence": [
+    {
+     "file": "045.pdf",
+     "quote": "receive 55 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x046",
+   "type": "factual",
+   "question": "How long did incident HX-4046 stop the line?",
+   "history": [],
+   "expected": "76",
+   "mustContain": [
+    "76"
+   ],
+   "evidence": [
+    {
+     "file": "046.pdf",
+     "quote": "for 76 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x047",
+   "type": "table",
+   "question": "How many units did Hobro ship in Q3 according to the 2047 shipping summary?",
+   "history": [],
+   "expected": "347",
+   "mustContain": [
+    "347"
+   ],
+   "evidence": [
+    {
+     "file": "047.pdf",
+     "quote": "Q3 | 347"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x048",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 48?",
+   "history": [],
+   "expected": "68",
+   "mustContain": [
+    "68"
+   ],
+   "evidence": [
+    {
+     "file": "048.pdf",
+     "quote": "to 68 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x049",
+   "type": "factual",
+   "question": "How many days of annual leave do Jelling employees get under the 2049 policy?",
+   "history": [],
+   "expected": "59",
+   "mustContain": [
+    "59"
+   ],
+   "evidence": [
+    {
+     "file": "049.pdf",
+     "quote": "receive 59 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x050",
+   "type": "factual",
+   "question": "How long did incident HX-4050 stop the line?",
+   "history": [],
+   "expected": "80",
+   "mustContain": [
+    "80"
+   ],
+   "evidence": [
+    {
+     "file": "050.pdf",
+     "quote": "for 80 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x051",
+   "type": "table",
+   "question": "How many units did Bodmin ship in Q3 according to the 2051 shipping summary?",
+   "history": [],
+   "expected": "351",
+   "mustContain": [
+    "351"
+   ],
+   "evidence": [
+    {
+     "file": "051.pdf",
+     "quote": "Q3 | 351"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x052",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 52?",
+   "history": [],
+   "expected": "72",
+   "mustContain": [
+    "72"
+   ],
+   "evidence": [
+    {
+     "file": "052.pdf",
+     "quote": "to 72 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x053",
+   "type": "factual",
+   "question": "How many days of annual leave do Dunmore employees get under the 2053 policy?",
+   "history": [],
+   "expected": "63",
+   "mustContain": [
+    "63"
+   ],
+   "evidence": [
+    {
+     "file": "053.pdf",
+     "quote": "receive 63 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x054",
+   "type": "factual",
+   "question": "How long did incident HX-4054 stop the line?",
+   "history": [],
+   "expected": "84",
+   "mustContain": [
+    "84"
+   ],
+   "evidence": [
+    {
+     "file": "054.pdf",
+     "quote": "for 84 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x055",
+   "type": "table",
+   "question": "How many units did Falun ship in Q3 according to the 2055 shipping summary?",
+   "history": [],
+   "expected": "355",
+   "mustContain": [
+    "355"
+   ],
+   "evidence": [
+    {
+     "file": "055.pdf",
+     "quote": "Q3 | 355"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x056",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 56?",
+   "history": [],
+   "expected": "76",
+   "mustContain": [
+    "76"
+   ],
+   "evidence": [
+    {
+     "file": "056.pdf",
+     "quote": "to 76 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x057",
+   "type": "factual",
+   "question": "How many days of annual leave do Hobro employees get under the 2057 policy?",
+   "history": [],
+   "expected": "67",
+   "mustContain": [
+    "67"
+   ],
+   "evidence": [
+    {
+     "file": "057.pdf",
+     "quote": "receive 67 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x058",
+   "type": "factual",
+   "question": "How long did incident HX-4058 stop the line?",
+   "history": [],
+   "expected": "88",
+   "mustContain": [
+    "88"
+   ],
+   "evidence": [
+    {
+     "file": "058.pdf",
+     "quote": "for 88 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x059",
+   "type": "table",
+   "question": "How many units did Jelling ship in Q3 according to the 2059 shipping summary?",
+   "history": [],
+   "expected": "359",
+   "mustContain": [
+    "359"
+   ],
+   "evidence": [
+    {
+     "file": "059.pdf",
+     "quote": "Q3 | 359"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x060",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 60?",
+   "history": [],
+   "expected": "80",
+   "mustContain": [
+    "80"
+   ],
+   "evidence": [
+    {
+     "file": "060.docx",
+     "quote": "to 80 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x061",
+   "type": "factual",
+   "question": "How many days of annual leave do Bodmin employees get under the 2061 policy?",
+   "history": [],
+   "expected": "71",
+   "mustContain": [
+    "71"
+   ],
+   "evidence": [
+    {
+     "file": "061.docx",
+     "quote": "receive 71 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x062",
+   "type": "factual",
+   "question": "How long did incident HX-4062 stop the line?",
+   "history": [],
+   "expected": "92",
+   "mustContain": [
+    "92"
+   ],
+   "evidence": [
+    {
+     "file": "062.docx",
+     "quote": "for 92 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x063",
+   "type": "table",
+   "question": "How many units did Dunmore ship in Q3 according to the 2063 shipping summary?",
+   "history": [],
+   "expected": "363",
+   "mustContain": [
+    "363"
+   ],
+   "evidence": [
+    {
+     "file": "063.docx",
+     "quote": "Q3 | 363"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x064",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 64?",
+   "history": [],
+   "expected": "84",
+   "mustContain": [
+    "84"
+   ],
+   "evidence": [
+    {
+     "file": "064.docx",
+     "quote": "to 84 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x065",
+   "type": "factual",
+   "question": "How many days of annual leave do Falun employees get under the 2065 policy?",
+   "history": [],
+   "expected": "75",
+   "mustContain": [
+    "75"
+   ],
+   "evidence": [
+    {
+     "file": "065.docx",
+     "quote": "receive 75 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x066",
+   "type": "factual",
+   "question": "How long did incident HX-4066 stop the line?",
+   "history": [],
+   "expected": "96",
+   "mustContain": [
+    "96"
+   ],
+   "evidence": [
+    {
+     "file": "066.docx",
+     "quote": "for 96 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x067",
+   "type": "table",
+   "question": "How many units did Hobro ship in Q3 according to the 2067 shipping summary?",
+   "history": [],
+   "expected": "367",
+   "mustContain": [
+    "367"
+   ],
+   "evidence": [
+    {
+     "file": "067.docx",
+     "quote": "Q3 | 367"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x068",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 68?",
+   "history": [],
+   "expected": "88",
+   "mustContain": [
+    "88"
+   ],
+   "evidence": [
+    {
+     "file": "068.docx",
+     "quote": "to 88 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x069",
+   "type": "factual",
+   "question": "How many days of annual leave do Jelling employees get under the 2069 policy?",
+   "history": [],
+   "expected": "79",
+   "mustContain": [
+    "79"
+   ],
+   "evidence": [
+    {
+     "file": "069.docx",
+     "quote": "receive 79 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x070",
+   "type": "factual",
+   "question": "How long did incident HX-4070 stop the line?",
+   "history": [],
+   "expected": "100",
+   "mustContain": [
+    "100"
+   ],
+   "evidence": [
+    {
+     "file": "070.docx",
+     "quote": "for 100 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x071",
+   "type": "table",
+   "question": "How many units did Bodmin ship in Q3 according to the 2071 shipping summary?",
+   "history": [],
+   "expected": "371",
+   "mustContain": [
+    "371"
+   ],
+   "evidence": [
+    {
+     "file": "071.docx",
+     "quote": "Q3 | 371"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x072",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 72?",
+   "history": [],
+   "expected": "92",
+   "mustContain": [
+    "92"
+   ],
+   "evidence": [
+    {
+     "file": "072.docx",
+     "quote": "to 92 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x073",
+   "type": "factual",
+   "question": "How many days of annual leave do Dunmore employees get under the 2073 policy?",
+   "history": [],
+   "expected": "83",
+   "mustContain": [
+    "83"
+   ],
+   "evidence": [
+    {
+     "file": "073.docx",
+     "quote": "receive 83 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x074",
+   "type": "factual",
+   "question": "How long did incident HX-4074 stop the line?",
+   "history": [],
+   "expected": "104",
+   "mustContain": [
+    "104"
+   ],
+   "evidence": [
+    {
+     "file": "074.docx",
+     "quote": "for 104 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x075",
+   "type": "table",
+   "question": "How many units did Falun ship in Q3 according to the 2075 shipping summary?",
+   "history": [],
+   "expected": "375",
+   "mustContain": [
+    "375"
+   ],
+   "evidence": [
+    {
+     "file": "075.docx",
+     "quote": "Q3 | 375"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x076",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 76?",
+   "history": [],
+   "expected": "96",
+   "mustContain": [
+    "96"
+   ],
+   "evidence": [
+    {
+     "file": "076.docx",
+     "quote": "to 96 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x077",
+   "type": "factual",
+   "question": "How many days of annual leave do Hobro employees get under the 2077 policy?",
+   "history": [],
+   "expected": "87",
+   "mustContain": [
+    "87"
+   ],
+   "evidence": [
+    {
+     "file": "077.docx",
+     "quote": "receive 87 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x078",
+   "type": "factual",
+   "question": "How long did incident HX-4078 stop the line?",
+   "history": [],
+   "expected": "108",
+   "mustContain": [
+    "108"
+   ],
+   "evidence": [
+    {
+     "file": "078.docx",
+     "quote": "for 108 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x079",
+   "type": "table",
+   "question": "How many units did Jelling ship in Q3 according to the 2079 shipping summary?",
+   "history": [],
+   "expected": "379",
+   "mustContain": [
+    "379"
+   ],
+   "evidence": [
+    {
+     "file": "079.docx",
+     "quote": "Q3 | 379"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x080",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 80?",
+   "history": [],
+   "expected": "100",
+   "mustContain": [
+    "100"
+   ],
+   "evidence": [
+    {
+     "file": "080.docx",
+     "quote": "to 100 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x081",
+   "type": "factual",
+   "question": "How many days of annual leave do Bodmin employees get under the 2081 policy?",
+   "history": [],
+   "expected": "91",
+   "mustContain": [
+    "91"
+   ],
+   "evidence": [
+    {
+     "file": "081.docx",
+     "quote": "receive 91 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x082",
+   "type": "factual",
+   "question": "How long did incident HX-4082 stop the line?",
+   "history": [],
+   "expected": "112",
+   "mustContain": [
+    "112"
+   ],
+   "evidence": [
+    {
+     "file": "082.docx",
+     "quote": "for 112 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x083",
+   "type": "table",
+   "question": "How many units did Dunmore ship in Q3 according to the 2083 shipping summary?",
+   "history": [],
+   "expected": "383",
+   "mustContain": [
+    "383"
+   ],
+   "evidence": [
+    {
+     "file": "083.docx",
+     "quote": "Q3 | 383"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x084",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 84?",
+   "history": [],
+   "expected": "104",
+   "mustContain": [
+    "104"
+   ],
+   "evidence": [
+    {
+     "file": "084.docx",
+     "quote": "to 104 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x085",
+   "type": "factual",
+   "question": "How many days of annual leave do Falun employees get under the 2085 policy?",
+   "history": [],
+   "expected": "95",
+   "mustContain": [
+    "95"
+   ],
+   "evidence": [
+    {
+     "file": "085.md",
+     "quote": "receive 95 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x086",
+   "type": "factual",
+   "question": "How long did incident HX-4086 stop the line?",
+   "history": [],
+   "expected": "116",
+   "mustContain": [
+    "116"
+   ],
+   "evidence": [
+    {
+     "file": "086.md",
+     "quote": "for 116 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x087",
+   "type": "table",
+   "question": "How many units did Hobro ship in Q3 according to the 2087 shipping summary?",
+   "history": [],
+   "expected": "387",
+   "mustContain": [
+    "387"
+   ],
+   "evidence": [
+    {
+     "file": "087.md",
+     "quote": "Q3 | 387"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x088",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Osprey camera revision 88?",
+   "history": [],
+   "expected": "108",
+   "mustContain": [
+    "108"
+   ],
+   "evidence": [
+    {
+     "file": "088.md",
+     "quote": "to 108 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x089",
+   "type": "factual",
+   "question": "How many days of annual leave do Jelling employees get under the 2089 policy?",
+   "history": [],
+   "expected": "99",
+   "mustContain": [
+    "99"
+   ],
+   "evidence": [
+    {
+     "file": "089.md",
+     "quote": "receive 99 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x090",
+   "type": "factual",
+   "question": "How long did incident HX-4090 stop the line?",
+   "history": [],
+   "expected": "120",
+   "mustContain": [
+    "120"
+   ],
+   "evidence": [
+    {
+     "file": "090.md",
+     "quote": "for 120 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x091",
+   "type": "table",
+   "question": "How many units did Bodmin ship in Q3 according to the 2091 shipping summary?",
+   "history": [],
+   "expected": "391",
+   "mustContain": [
+    "391"
+   ],
+   "evidence": [
+    {
+     "file": "091.md",
+     "quote": "Q3 | 391"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x092",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Kestrel gripper revision 92?",
+   "history": [],
+   "expected": "112",
+   "mustContain": [
+    "112"
+   ],
+   "evidence": [
+    {
+     "file": "092.md",
+     "quote": "to 112 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x093",
+   "type": "factual",
+   "question": "How many days of annual leave do Dunmore employees get under the 2093 policy?",
+   "history": [],
+   "expected": "103",
+   "mustContain": [
+    "103"
+   ],
+   "evidence": [
+    {
+     "file": "093.md",
+     "quote": "receive 103 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x094",
+   "type": "factual",
+   "question": "How long did incident HX-4094 stop the line?",
+   "history": [],
+   "expected": "124",
+   "mustContain": [
+    "124"
+   ],
+   "evidence": [
+    {
+     "file": "094.md",
+     "quote": "for 124 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x095",
+   "type": "table",
+   "question": "How many units did Falun ship in Q3 according to the 2095 shipping summary?",
+   "history": [],
+   "expected": "395",
+   "mustContain": [
+    "395"
+   ],
+   "evidence": [
+    {
+     "file": "095.md",
+     "quote": "Q3 | 395"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x096",
+   "type": "factual",
+   "question": "What torque should be used for the base bolts of the Halden H1 arm revision 96?",
+   "history": [],
+   "expected": "116",
+   "mustContain": [
+    "116"
+   ],
+   "evidence": [
+    {
+     "file": "096.md",
+     "quote": "to 116 newton metres"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x097",
+   "type": "factual",
+   "question": "How many days of annual leave do Hobro employees get under the 2097 policy?",
+   "history": [],
+   "expected": "107",
+   "mustContain": [
+    "107"
+   ],
+   "evidence": [
+    {
+     "file": "097.md",
+     "quote": "receive 107 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x098",
+   "type": "factual",
+   "question": "How long did incident HX-4098 stop the line?",
+   "history": [],
+   "expected": "128",
+   "mustContain": [
+    "128"
+   ],
+   "evidence": [
+    {
+     "file": "098.md",
+     "quote": "for 128 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "x099",
+   "type": "table",
+   "question": "How many units did Jelling ship in Q3 according to the 2099 shipping summary?",
+   "history": [],
+   "expected": "399",
+   "mustContain": [
+    "399"
+   ],
+   "evidence": [
+    {
+     "file": "099.md",
+     "quote": "Q3 | 399"
+    }
+   ],
+   "approved": true
+  }
+ ]
+}

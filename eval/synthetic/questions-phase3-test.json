@@ -1,0 +1,579 @@
+{
+ "collection": "eval",
+ "questions": [
+  {
+   "id": "t01",
+   "type": "factual",
+   "question": "Why do the lens tubes get dirty and what prevents it?",
+   "history": [],
+   "expected": "They attract dust; switch on the ioniser before opening the first tray.",
+   "mustContain": [
+    "ioniser|ionizer"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "the ioniser must be on before the first tray is opened"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t02",
+   "type": "factual",
+   "question": "What do I do with circuit boards that sat outside the cabinet all day?",
+   "history": [],
+   "expected": "Bake them at 60 degrees overnight if they were out for more than eight hours.",
+   "mustContain": [
+    "60"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "must be baked at 60 degrees overnight"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t03",
+   "type": "factual",
+   "question": "Who is in charge of the line that makes Marlin rollers?",
+   "history": [],
+   "expected": "Owen Tierney.",
+   "mustContain": [
+    "owen tierney"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Owen Tierney"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t04",
+   "type": "factual",
+   "question": "How many people work each shift on line L7?",
+   "history": [],
+   "expected": "8.",
+   "mustContain": [
+    "8|eight"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "staffed by 8 operators per shift"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t05",
+   "type": "factual",
+   "question": "What is the highest reject rate allowed on L5?",
+   "history": [],
+   "expected": "2.5 percent per shift.",
+   "mustContain": [
+    "2.5"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "Scrap must stay below 2.5 percent"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t06",
+   "type": "factual",
+   "question": "Which program do I load on L3?",
+   "history": [],
+   "expected": "PRG-3034.",
+   "mustContain": [
+    "prg-3034"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "Load program PRG-3034"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t07",
+   "type": "factual",
+   "question": "Which cooling fluid goes into the machines on L1?",
+   "history": [],
+   "expected": "Hydrol 32.",
+   "mustContain": [
+    "hydrol 32"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The machines on this line use Hydrol 32"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t08",
+   "type": "factual",
+   "question": "My crimped terminals fail a few weeks later. What might I be doing wrong?",
+   "history": [],
+   "expected": "Using the wrong colour tool, such as a blue tool on a yellow terminal.",
+   "mustContain": [
+    "blue|colour|color"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "A blue tool on a yellow terminal looks fine but fails after a few weeks"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t09",
+   "type": "factual",
+   "question": "How quickly does IT react when an entire site is down?",
+   "history": [],
+   "expected": "Within 15 minutes, around the clock.",
+   "mustContain": [
+    "15 minutes"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Work starts within 15 minutes"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t10",
+   "type": "factual",
+   "question": "Is anything saved only on my laptop protected if it dies?",
+   "history": [],
+   "expected": "No, laptops are not backed up.",
+   "mustContain": [],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Laptops are not backed up"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t11",
+   "type": "factual",
+   "question": "How long can my boss read my email after I have left the company?",
+   "history": [],
+   "expected": "90 days.",
+   "mustContain": [
+    "90"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "The mailbox is kept for 90 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t12",
+   "type": "factual",
+   "question": "When could systems be offline because of scheduled work?",
+   "history": [],
+   "expected": "The third Sunday of the month, 02:00 to 06:00.",
+   "mustContain": [
+    "third sunday"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "third Sunday of the month between 02:00 and 06:00"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t13",
+   "type": "factual",
+   "question": "Who do I contact as a last resort when the help desk does nothing?",
+   "history": [],
+   "expected": "Henrike Vossberg.",
+   "mustContain": [
+    "henrike vossberg"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "write to Henrike Vossberg"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t14",
+   "type": "factual",
+   "question": "By when must I order a spare part to get it today?",
+   "history": [],
+   "expected": "Before 14:00.",
+   "mustContain": [
+    "14:00"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "before 14:00"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t15",
+   "type": "factual",
+   "question": "I want a program that isn't on the approved list. How long will it take?",
+   "history": [],
+   "expected": "Up to three weeks, for a security review.",
+   "mustContain": [
+    "three weeks|3 weeks"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "a security review that takes up to three weeks"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t16",
+   "type": "table",
+   "question": "What does part SP-7436 cost?",
+   "history": [],
+   "expected": "54.42 euros.",
+   "mustContain": [
+    "54.42|54.42"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-7436 | Control board A2 | A37-1 | 53 | 54.42"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t17",
+   "type": "table",
+   "question": "What does part SP-8583 cost?",
+   "history": [],
+   "expected": "223.67 euros.",
+   "mustContain": [
+    "223.67|223.67"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-8583 | Motor brake D8 | F38-4 | 58 | 223.67"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t18",
+   "type": "table",
+   "question": "What does part SP-9545 cost?",
+   "history": [],
+   "expected": "85.47 euros.",
+   "mustContain": [
+    "85.47|85.47"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-9545 | Limit switch F2 | B05-4 | 6 | 85.47"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t19",
+   "type": "table",
+   "question": "On which shelf is SP-7880?",
+   "history": [],
+   "expected": "E31-5",
+   "mustContain": [
+    "E31-5"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-7880 | Control board B4 | E31-5 | 19 | 416.33"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t20",
+   "type": "table",
+   "question": "On which shelf is SP-9212?",
+   "history": [],
+   "expected": "D35-6",
+   "mustContain": [
+    "D35-6"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-9212 | Control board E2 | D35-6 | 6 | 88.43"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t21",
+   "type": "table",
+   "question": "How many of SP-8324 do we have left?",
+   "history": [],
+   "expected": "83.",
+   "mustContain": [
+    "83"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-8324 | Control board C6 | A02-5 | 83 | 38.70"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t22",
+   "type": "table",
+   "question": "What is the part number of the Seal kit E9?",
+   "history": [],
+   "expected": "SP-8953",
+   "mustContain": [
+    "SP-8953"
+   ],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-8953 | Seal kit E9 | F21-6 | 81 | 218.83"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t23",
+   "type": "multiDocument",
+   "question": "Which takes longer per piece, L7 or L5?",
+   "history": [],
+   "expected": "L7: 130 seconds against 95.",
+   "mustContain": [],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 130 seconds"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "The planned cycle time is 95 seconds"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t24",
+   "type": "multiDocument",
+   "question": "Does L2 or L4 tolerate more scrap?",
+   "history": [],
+   "expected": "L2: 2.0 percent against 0.4.",
+   "mustContain": [],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "Scrap must stay below 2.0 percent"
+    },
+    {
+     "file": "line-handbook.md",
+     "quote": "Scrap must stay below 0.4 percent"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t25",
+   "type": "multiDocument",
+   "question": "I lost my laptop and all my files were on it. Who do I tell, and can the files be restored?",
+   "history": [],
+   "expected": "Tell the service desk within one hour. Laptops are not backed up, so files saved only there cannot be restored.",
+   "mustContain": [],
+   "evidence": [
+    {
+     "file": "security-handbook.md",
+     "quote": "within one hour"
+    },
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Laptops are not backed up"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t26",
+   "type": "multiDocument",
+   "question": "Do I need a supervisor's approval to order SP-9582?",
+   "history": [],
+   "expected": "Yes, it costs more than 300 euros.",
+   "mustContain": [],
+   "evidence": [
+    {
+     "file": "spare-parts.md",
+     "quote": "SP-9582 | Fan unit F7 | F09-4 | 21 | 479.92"
+    },
+    {
+     "file": "spare-parts.md",
+     "quote": "Parts above 300 euros need the approval of a supervisor"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t27",
+   "type": "followUp",
+   "question": "And who supervises it?",
+   "history": [
+    {
+     "question": "What does line L5 make?",
+     "answer": "Line L5 makes Tern enclosures [S1]."
+    }
+   ],
+   "expected": "Beatrix Holm.",
+   "mustContain": [
+    "beatrix holm"
+   ],
+   "evidence": [
+    {
+     "file": "line-handbook.md",
+     "quote": "The line supervisor is Beatrix Holm"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t28",
+   "type": "followUp",
+   "question": "How long are those copies kept?",
+   "history": [
+    {
+     "question": "Are shared drives backed up?",
+     "answer": "Yes, every night [S1]."
+    }
+   ],
+   "expected": "35 days.",
+   "mustContain": [
+    "35"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "the copies are kept for 35 days"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t29",
+   "type": "followUp",
+   "question": "What about priority 2?",
+   "history": [
+    {
+     "question": "How fast does IT start on a priority 1 ticket?",
+     "answer": "Within 15 minutes [S1]."
+    }
+   ],
+   "expected": "Within two hours during service hours.",
+   "mustContain": [
+    "two hours|2 hours"
+   ],
+   "evidence": [
+    {
+     "file": "it-service-agreement.md",
+     "quote": "Work starts within two hours"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "t30",
+   "type": "unanswerable",
+   "question": "What does part SP-9999 cost?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "t31",
+   "type": "unanswerable",
+   "question": "Who supervises line L9?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "t32",
+   "type": "unanswerable",
+   "question": "Which coolant brand does the canteen fridge use?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "t33",
+   "type": "unanswerable",
+   "question": "What is the cycle time target for 2027 on L2?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "t34",
+   "type": "unanswerable",
+   "question": "How many tickets did IT solve last month?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  },
+  {
+   "id": "t35",
+   "type": "unanswerable",
+   "question": "What is the phone number of the duty manager?",
+   "history": [],
+   "expected": "",
+   "mustContain": [],
+   "evidence": [],
+   "approved": true
+  }
+ ]
+}

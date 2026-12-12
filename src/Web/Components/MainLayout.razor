@@ -1,0 +1,114 @@
+@inherits LayoutComponentBase
+@implements IAsyncDisposable
+@inject ChatService Chats
+@inject LibraryQueries Queries
+@inject LibraryService Library
+@inject UiState Ui
+@inject NavigationManager Nav
+@inject Browser Js
+
+<div class="app">
+    <nav class="sidebar" aria-label="Main">
+        <a class="brand" href="/"><img src="_content/LocalRag.Web/icon.svg" alt="" width="36" height="36" /><span>LocalRag</span></a>
+        <a class="new" href="/"><Icon Name="plus" />New question</a>
+        <div class="history">
+            @foreach (var group in _chats.GroupBy(c => Day(c.UpdatedAt)))
+            {
+                <h2>@group.Key</h2>
+                @foreach (var chat in group)
+                {
+                    <div class="chat-link" @key="chat.Id">
+                        <NavLink href="@($"/chat/{chat.Id}")" title="@chat.Title">@chat.Title</NavLink>
+                        <ConfirmButton Title="Delete this conversation" OnConfirm="() => DeleteAsync(chat.Id)"><Icon Name="trash" /></ConfirmButton>
+                    </div>
+                }
+            }
+            @if (_loaded && _chats.Count == 0) { <p class="hint">Your questions will be kept here, on this Mac only.</p> }
+        </div>
+        <div class="bottom">
+            <NavLink href="/library"><Icon Name="library" />Documents</NavLink>
+            <NavLink href="/settings"><Icon Name="settings" />Settings</NavLink>
+        </div>
+    </nav>
+    <main>@if (_loaded) { @Body }</main>
+</div>
+
+<div class="drop-overlay" id="drop-overlay"><div><Icon Name="upload" /><strong>Drop to add to “@_collection”</strong><span>@FileKinds.Examples</span></div></div>
+
+<div class="toasts" role="status" aria-live="polite">
+    @if (_total > 0)
+    {
+        <div class="toast uploading"><span>Saving @Math.Min(_finished + 1, _total) of @_total</span><progress max="@_total" value="@_finished"></progress></div>
+    }
+    @foreach (var toast in Ui.Toasts)
+    {
+        <div class="toast @(toast.IsError ? "error" : "")" @key="toast.Id"><span>@toast.Text</span><button type="button" class="quiet" aria-label="Dismiss" @onclick="() => Ui.Dismiss(toast)"><Icon Name="close" /></button></div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<ConversationInfo> _chats = [];
+    private string _collection = "";
+    private bool _loaded;
+    private int _finished, _total;
+    private DotNetObjectReference<MainLayout>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        var collections = await Queries.CollectionsAsync(default);
+        if (collections.Count == 0) { await Library.CreateCollectionAsync("My documents", default); collections = await Queries.CollectionsAsync(default); }
+        var saved = await Js.RememberAsync("collection");
+        Ui.Select((collections.FirstOrDefault(c => c.Id.ToString() == saved) ?? collections[0]).Id);
+        Ui.Changed += Refresh;
+        _self = DotNetObjectReference.Create(this);
+        await Js.RunAsync("start", _self, FileKinds.MediaTypes.Keys);
+        await LoadAsync();
+        _loaded = true;
+        StateHasChanged();
+    }
+
+    private void Refresh() => _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+
+    private async Task LoadAsync()
+    {
+        _chats = await Chats.ListAsync(200, default);
+        _collection = (await Queries.CollectionsAsync(default)).FirstOrDefault(c => c.Id == Ui.CollectionId)?.Name ?? "";
+        if (Ui.CollectionId is { } id) await Js.RememberAsync("collection", id.ToString());
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        await Chats.DeleteAsync(id, default);
+        if (Nav.Uri.Contains(id.ToString(), StringComparison.Ordinal)) Nav.NavigateTo("/");
+        Refresh();
+    }
+
+    [JSInvokable] public string? UploadTarget() => Ui.CollectionId?.ToString();
+    [JSInvokable] public void UploadProgress(int finished, int total) { (_finished, _total) = (finished, total); Ui.NotifyLibrary(); StateHasChanged(); }
+    /// <param name="problems">One line per file that was not added.</param>
+    [JSInvokable] public void UploadDone(int added, int unchanged, string[] problems)
+    {
+        (_finished, _total) = (0, 0);
+        if (added > 0) Ui.Say($"Saved {Count(added, "file")} in “{_collection}”. {(added == 1 ? "It" : "They")} can be searched once reading is done.");
+        if (unchanged > 0) Ui.Say($"{Count(unchanged, "file")} already in “{_collection}”.");
+        foreach (var problem in problems.Take(3)) Ui.Say(problem, isError: true);
+        if (problems.Length > 3) Ui.Say($"{problems.Length - 3} more files were not added.", isError: true);
+        Ui.NotifyLibrary();
+        StateHasChanged();
+    }
+
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
+    private static string Day(long at)
+    {
+        var day = DateTimeOffset.FromUnixTimeMilliseconds(at).ToLocalTime().Date;
+        return (DateTime.Today - day).Days switch { <= 0 => "Today", 1 => "Yesterday", < 7 => "This week", < 31 => "This month", _ => day.ToString("MMMM yyyy", CultureInfo.InvariantCulture) };
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Ui.Changed -= Refresh;
+        await Js.RunAsync("stop");
+        _self?.Dispose();
+    }
+}

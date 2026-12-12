@@ -1,0 +1,91 @@
+Machine;Site;Downtime (minutes);Cause
+M-100;Málaga;65;"Belt; worn"
+M-101;Esbjerg;187;Power
+M-102;Esbjerg;68;Sensor
+M-103;Málaga;76;Power
+M-104;Málaga;238;Power
+M-105;Málaga;219;Sensor
+M-106;Köln;276;"Belt; worn"
+M-107;Málaga;70;"Belt; worn"
+M-108;Málaga;63;Power
+M-109;Málaga;264;Power
+M-110;Málaga;145;Sensor
+M-111;Köln;294;Power
+M-112;Köln;102;Power
+M-113;Málaga;127;"Belt; worn"
+M-114;Esbjerg;262;Power
+M-115;Esbjerg;25;Power
+M-116;Esbjerg;9;Sensor
+M-117;Málaga;222;"Belt; worn"
+M-118;Köln;24;"Belt; worn"
+M-119;Esbjerg;282;Sensor
+M-120;Esbjerg;49;Power
+M-121;Esbjerg;286;"Belt; worn"
+M-122;Köln;196;Sensor
+M-123;Málaga;186;"Belt; worn"
+M-124;Málaga;180;Sensor
+M-125;Köln;73;"Belt; worn"
+M-126;Esbjerg;234;Power
+M-127;Esbjerg;232;Sensor
+M-128;Köln;137;Sensor
+M-129;Esbjerg;193;"Belt; worn"
+M-130;Köln;171;Sensor
+M-131;Köln;99;Sensor
+M-132;Köln;194;Power
+M-133;Esbjerg;241;Sensor
+M-134;Esbjerg;283;"Belt; worn"
+M-135;Málaga;293;Power
+M-136;Málaga;242;Sensor
+M-137;Esbjerg;43;Sensor
+M-138;Esbjerg;46;Power
+M-139;Málaga;258;Power
+M-140;Köln;172;Sensor
+M-141;Esbjerg;117;Sensor
+M-142;Köln;172;Sensor
+M-143;Esbjerg;170;Power
+M-144;Málaga;296;Power
+M-145;Köln;147;Sensor
+M-146;Köln;161;Sensor
+M-147;Málaga;118;Sensor
+M-148;Köln;269;"Belt; worn"
+M-149;Esbjerg;190;Sensor
+M-150;Esbjerg;191;Power
+M-151;Málaga;203;"Belt; worn"
+M-152;Köln;293;Sensor
+M-153;Málaga;281;"Belt; worn"
+M-154;Köln;293;"Belt; worn"
+M-155;Esbjerg;50;Sensor
+M-156;Málaga;16;"Belt; worn"
+M-157;Köln;34;Power
+M-158;Esbjerg;295;Sensor
+M-159;Esbjerg;221;"Belt; worn"
+M-160;Köln;284;Sensor
+M-161;Köln;48;Sensor
+M-162;Esbjerg;145;Power
+M-163;Esbjerg;165;"Belt; worn"
+M-164;Esbjerg;78;"Belt; worn"
+M-165;Köln;221;"Belt; worn"
+M-166;Köln;117;Sensor
+M-167;Köln;178;Sensor
+M-168;Málaga;184;Sensor
+M-169;Málaga;74;Sensor
+M-170;Málaga;280;Power
+M-171;Esbjerg;28;Sensor
+M-172;Köln;183;"Belt; worn"
+M-173;Málaga;50;Sensor
+M-174;Köln;17;Power
+M-175;Málaga;10;"Belt; worn"
+M-176;Málaga;220;"Belt; worn"
+M-177;Esbjerg;88;Power
+M-178;Málaga;90;Sensor
+M-179;Esbjerg;204;Sensor
+M-180;Köln;154;Sensor
+M-181;Esbjerg;246;Sensor
+M-182;Köln;63;Sensor
+M-183;Köln;84;"Belt; worn"
+M-184;Esbjerg;239;"Belt; worn"
+M-185;Köln;251;"Belt; worn"
+M-186;Málaga;60;"Belt; worn"
+M-187;Esbjerg;188;"Belt; worn"
+M-188;Köln;125;Power
+M-189;Köln;246;Power

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><InternalsVisibleTo Include="LocalRag.Tests" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Application/LocalRag.Application.csproj" />
+    <PackageReference Include="DuckDB.NET.Data.Full" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+    <PackageReference Include="NJsonSchema" />
+    <PackageReference Include="Qdrant.Client" />
+    <EmbeddedResource Include="../../contracts/parsed-document.schema.json" LogicalName="parsed-document.schema.json" />
+  </ItemGroup>
+</Project>

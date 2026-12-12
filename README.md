@@ -1,2 +1,220 @@
-# rag
-local rag
+# LocalRag
+
+Ask questions about your own documents and get answers with sources. Everything runs on your own Mac, and no document, question, or answer leaves it.
+
+**Status:** usable, and built in phases. Every planned feature except security hardening, performance work, and backups is in place. See [limitations](#limitations).
+
+![Architecture: the browser and terminal connect to a .NET application, which uses local language models, local storage, and an isolated document parser.](docs/images/architecture.svg)
+
+**File types:** PDF, including scans; Word, PowerPoint, and Excel (DOCX, PPTX, XLSX); CSV; email (EML, MSG); images with text (PNG, JPEG, TIFF, WebP, BMP); HTML, EPUB, RTF, Markdown, plain text and logs, JSON, XML, and source code. Old Office files (DOC, XLS, PPT) must be saved in the new format first. Attachments of emails are not read.
+
+## Set up
+
+You need:
+
+- A Mac with Apple Silicon. LocalRag was built and measured on one with 24 GB of memory. Less is untested.
+- About 30 GB of free disk space
+- Internet access for the setup only
+
+**A complete setup on a new Mac has not been tested yet.** If a step fails, please open an issue.
+
+```bash
+git clone https://github.com/manasrsingh01/rag.git && cd rag
+./scripts/install-tools.sh   # downloads about 7 GB of tools and models
+./scripts/build.sh           # downloads packages, then builds the application and the parser image
+./rag start
+```
+
+No password is needed, and nothing is installed system-wide.
+
+## How well it works
+
+Measured on a 24 GB Mac (M5 Pro) with **made-up documents**. Your results will differ.
+
+| What | Result |
+|---|---|
+| Practice questions answered correctly | 90% to 93% on three sets, 93 questions in total |
+| Questions that the documents cannot answer | All 20 refused instead of guessed |
+| Spreadsheet questions compared with exact results | 33 of 34 right |
+| Time to the first word, median | 1.6 to 2.4 seconds. Complex questions can take over 5 seconds. |
+| Reading digital PDFs | About 95 pages per minute |
+| Reading scans | About 44 pages per minute |
+
+The practice questions were also used during development, so new questions may do worse. Details are in the [latest report](docs/phase-4-report.md).
+
+## Use the app
+
+```bash
+./rag open
+```
+
+This starts LocalRag if needed and opens it in your browser, signed in. The address works only on this Mac.
+
+- **Ask:** type a question and press Return. Click a number in the answer to see the passage it came from.
+- **Ask several questions at once:** paste a list, one question per line. Each is answered in turn.
+- **Check accuracy:** each answer shows how many of its statements its sources back up. Click it to see every statement. It cannot tell whether your documents are right or whether something is missing.
+- **Add documents:** drop files or folders anywhere in the window.
+- **Find your files:** Documents shows the folder of each collection. Files you add are saved there. New collections use `~/LocalRag/<name>`, and the pencil button changes the folder.
+- **Follow a folder:** with **Follow this folder automatically** on, files that you put in, change, rename, or delete there are picked up within seconds. A deleted file leaves the library after about a minute, and answers that used it are erased. This is on for collections you create in the app. Otherwise, click **Check folder**.
+- **Search only some documents:** click **All documents** below the question box to choose file types, tags, or dates. Set tags in Documents.
+- **Ask about numbers in a spreadsheet:** totals, averages, and counts are calculated from every row. Open the source **Calculation** to see the result and the query.
+- **Remove a document:** LocalRag forgets it and erases answers that used it. The file stays in its folder and is not imported again unless you add it yourself.
+
+## Use the command line
+
+```bash
+./rag ingest ~/Documents/manuals
+./rag ask "What torque do the base bolts need?"
+./rag ask --debug "..."              # also shows the passages found, scores, and timings
+./rag ingest ~/Work -c work          # separate collections are searched separately
+./rag ask --type pdf --tag finance --from 2026-01-01 "..."   # searches only some documents
+./rag tag ~/Documents/manuals safety pumps                   # sets tags; without tags, removes them
+./rag watch on -c work               # follows the collection's folder
+./rag delete ~/Documents/manuals     # removes the library's copy, never your originals
+./rag report                         # failures and processing times
+./rag reindex                        # rebuilds the search index without reading the files again
+./rag reread                         # reads the stored files again, after the parser was improved
+./rag status                         # shows which services are running
+./rag stop                           # stops everything and frees the memory
+```
+
+An import continues in the background if you close the Terminal window. "Check this answer" below an answer means an automatic check found a missing citation, or a number or quote that is not in the cited source.
+
+## Measure quality on your own documents
+
+```bash
+./rag eval draft -n 60        # the local model drafts questions from your library
+./rag eval review             # approve, correct, or delete each one
+./rag eval run --judge        # scores search and answers; without --judge, some answers are not graded
+./rag eval search             # compares search methods and passage sizes
+./rag eval embedders          # compares embedding models; first run ./scripts/install-tools.sh --candidates
+```
+
+Aim for at least 50 approved questions. Drafts can be vague or wrong, so check each one. The screen shows only totals and question numbers, which are safe to share. Questions and answers stay in the library's `eval` folder.
+
+## Tools and why they were chosen
+
+Everything runs on your Mac and is free to use. Versions are fixed, and downloads are verified with a checksum or a lock file. The exception is Docling's layout and table models, which Docling downloads itself. "Measured" means it was compared on this project's made-up test documents. Licenses and sources are in [dependencies](docs/dependencies.md).
+
+How a document becomes an answer:
+
+![Flow: a document is read, split, and indexed into your library. A question is answered by searching, reranking, calculating if needed, writing the answer, and checking it.](docs/images/flow.svg)
+
+1. **Read:** the parser turns a file into text with headings, tables, and page numbers.
+2. **Split and index:** .NET cuts the text into passages of about 500 tokens. The embedding model turns each into numbers that represent its meaning.
+3. **Search:** Qdrant finds passages by meaning and by exact words. The reranker puts the best ones first.
+4. **Answer:** the language model writes an answer from those passages only. Questions about spreadsheets also get a calculation from DuckDB.
+5. **Check:** .NET compares citations and numbers with the sources, and the language model checks each statement.
+
+### AI models
+
+| Model | Used for | Why this one |
+|---|---|---|
+| **Qwen3.5-9B** (Q4_K_M, 5.7 GB) | Writing answers, completing follow-up questions, writing spreadsheet queries, checking statements | Fits in 24 GB beside other apps; the newer Qwen models found at the time were too large. Its "thinking" mode is off: measured, it delayed the first word from about 1 to 28 seconds with no clear gain. |
+| **BGE-M3** (Q8, 0.6 GB) | Finding passages by meaning | Measured against two Qwen3 embedding models: neither was better, and both were slower. |
+| **Qwen3-Reranker-0.6B** (Q8, 0.6 GB) | Reordering the passages found, and leaving out irrelevant ones | Measured: with it, the model got all the evidence it needed more often than with BGE's reranker. |
+| **Docling layout and table models** | Finding headings, columns, and tables on a PDF page | Come with Docling and run without a network. |
+| **PP-OCRv6** (small, ONNX) | Reading text in scans and images | Small enough for the processor. The ONNX files hold only data, while the alternative format can run code when loaded. |
+
+### Services and storage
+
+| Tool | Used for | Why this one |
+|---|---|---|
+| **llama.cpp** (build 13023) | Runs Qwen3.5, BGE-M3, and the reranker on the Mac's graphics chip | One program for answering, embedding, and reranking. Ollama's documentation showed no way to rerank. |
+| **Qdrant** 1.20.3 | Search index | Searches by meaning and by words in one request, and applies collection, type, tag, and date limits inside the search. Runs directly on the Mac, so it needs no virtual machine. |
+| **SQLite** | Documents, passages, conversations, and the import queue | One file and no server. It is the master copy: the search index can always be rebuilt from it. |
+| **DuckDB** 1.5.6 | Totals, averages, and counts over spreadsheets | Language models add up unreliably and see only some rows. DuckDB calculates from every row, in memory, with no access to files or the network. |
+
+### Application (.NET 11)
+
+| Tool | Used for | Why this one |
+|---|---|---|
+| **.NET 11 and C#** | Everything except reading files and OCR | A requirement of this project. Supported until November 2028. |
+| **ASP.NET Core and Blazor** | API and web interface | Both run in one process, and the interface is written in C# with very little JavaScript. |
+| **Entity Framework Core** | Access to SQLite | Keeps database changes versioned, so an update converts an existing library. |
+| **Microsoft.Extensions.AI** with the OpenAI client | Calls to the local models | A common interface, so a model or its server can be replaced in the settings. It only contacts local services. |
+| **Qdrant.Client** | Calls to Qdrant | The official client. |
+| **NJsonSchema** | Checking parser results | A harmful document could take over the parser, so its output is validated before use. |
+| **DuckDB.NET** | Calls to DuckDB | Includes DuckDB itself, so there is nothing more to install. |
+| **System.CommandLine** | The `./rag` commands | Microsoft's own library for options and help texts. |
+| **Microsoft.AspNetCore.OpenApi** | Description of the API | Lets other programs on the Mac discover and use it. |
+
+Word search (BM25), splitting into passages, citation checks, and reading plain text, JSON, XML, and source code are the project's own code. Each is small and easy to test, and needs no further dependency.
+
+### Document parser (Python, isolated)
+
+| Tool | Used for | Why this one |
+|---|---|---|
+| **Docling** 2.156 | PDF, Word, PowerPoint, HTML, EPUB, email, Markdown, images | Keeps headings, tables, reading order, and page numbers, which citations need. One library covers most formats. |
+| **RapidOCR** with **ONNX Runtime** | Running the OCR model | Works offline on the processor. It runs only on pages that have no text of their own. |
+| **PDFium** (pypdfium2) | Checking which PDF pages are scans, and whether text was missed | Fast, and already part of Docling. |
+| **openpyxl** | Excel files | Gives the exact cell values that calculations need. It never runs formulas or macros. |
+| **striprtf** | RTF files | Docling would need LibreOffice, a much larger program to expose to untrusted files. RTF headings are lost. |
+| **olefile** | Recognizing Outlook messages, old Office files, and password protection | Looks inside the file instead of trusting its name. |
+| **PyTorch** (processor version) | Runs Docling's models | Required by Docling. The processor version keeps the image smaller. |
+
+### Isolation, setup, and tests
+
+| Tool | Used for | Why this one |
+|---|---|---|
+| **Colima**, **Lima**, and the **Docker CLI** | The virtual machine and container that the parser runs in | Documents can carry attacks. The parser has no network, a read-only disk, and a memory limit. Colima needs no paid license or password, and stops when idle to free about 4 GB. |
+| **macOS sandbox** (`sandbox-exec`) | Blocking network traffic of every service | Already part of macOS. Even a faulty component cannot send data to another computer. |
+| **uv** | Pinning Python and its packages | Installs exactly the versions in the lock file. |
+| **xUnit** and **ASP.NET Core's test host** | Automated .NET tests | They run the real application without a browser. |
+| **Testcontainers** | Tests of the search index | Uses a real, temporary Qdrant instead of an imitation. |
+| **pytest** | Parser tests | The usual choice for Python. |
+
+### Not used, and why
+
+| Tool | Why not |
+|---|---|
+| **Ollama** | No documented way to rerank, so a second model server would be needed. |
+| **LangChain, Semantic Kernel, and similar** | Ruled out by the project's requirements, not tested. The steps here are short, and plain code is easier to check. |
+| **Aspire** | Little benefit, because most parts are ordinary Mac programs. `./rag start` manages them. |
+| **LibreOffice** | Would allow old Office formats, but adds a large program that opens untrusted files. |
+| **Markdig and HtmlSanitizer** | Answers are turned into page elements directly, so HTML from a model or document never reaches the page. |
+
+## Where things are
+
+| Location | Contents |
+|---|---|
+| `~/LocalRag` | Files you add in the app, one folder per collection |
+| `~/Library/Application Support/LocalRag` | Your library with its own copy of every document, conversations, models, tools, logs, and keys |
+| `~/.localrag` | The parser's virtual machine |
+
+To remove everything, run `./rag stop` and delete the last two folders. Delete `~/LocalRag` only if you no longer need the files in it.
+
+**Backups:** Time Machine may copy the library. To exclude it: `tmutil addexclusion ~/Library/"Application Support"/LocalRag`.
+
+## Limitations
+
+- Answers can be wrong. Open the sources before you rely on one, especially for calculated percentages.
+- Questions that ask for every item in a long list can get incomplete answers.
+- Old Office files, audio, HEIC photos, and attachments of emails are not read.
+- It is made for one person on one Mac. It cannot be opened to a network.
+- Backup and restore are not built in. The keys are files that only your account can read, not yet in the macOS Keychain.
+
+## Develop
+
+Run these after the setup. The ports, end-to-end, and calculation checks need LocalRag to be running.
+
+| Command | Checks |
+|---|---|
+| `./scripts/test.sh` | All automated tests |
+| `./scripts/check-ports.sh` | Services refuse requests without the key, and nothing is open to other computers |
+| `./scripts/check-parser.sh` | Parser results are the same as the saved ones |
+| `./scripts/check-end-to-end.sh` | The running app with its real models, including hidden instructions, deletion, and network access. First create the sample files (below). |
+| `python3 tests/check-calculations.py` | Answers about made-up spreadsheets, compared with exact results |
+
+To create the sample files:
+
+```bash
+source scripts/env.sh
+uv run --no-project --python 3.13 --with reportlab --with python-pptx --with openpyxl --with pillow tests/samples/generate_formats.py tests/samples/out
+```
+
+Background: [design](docs/phase-0-design.md), results of [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md), [Phase 3](docs/phase-3-report.md), [Phase 4](docs/phase-4-report.md), and [Phase 5](docs/phase-5-report.md), and [dependencies](docs/dependencies.md).
+
+## License
+
+[MIT](LICENSE). The tools and models that the setup downloads have their own licenses, listed in [dependencies](docs/dependencies.md).

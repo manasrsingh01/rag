@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/Api/LocalRag.Api.csproj" Aliases="global,Api" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Testcontainers.Qdrant" />
+    <None Include="../../contracts/samples/*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="contract-samples" />
+  </ItemGroup>
+</Project>

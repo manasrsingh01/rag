@@ -1,0 +1,61 @@
+@foreach (var block in _blocks)
+{
+    switch (block.Kind)
+    {
+        case BlockKind.Heading: <h3>@Show(block.Spans)</h3> break;
+        case BlockKind.Bullet: <p class="item bullet">@Show(block.Spans)</p> break;
+        case BlockKind.Numbered: <p class="item"><span class="number">@(_numbers[block]).</span>@Show(block.Spans)</p> break;
+        case BlockKind.Code: <pre>@block.Spans[0].Text</pre> break;
+        case BlockKind.Table:
+            <div class="table-wrap"><table><tbody>
+                @for (var r = 0; r < block.Rows.Count; r++)
+                {
+                    var header = r == 0;
+                    <tr>@foreach (var cell in block.Rows[r]) { if (header) { <th>@Show(cell)</th> } else { <td>@Show(cell)</td> } }</tr>
+                }
+            </tbody></table></div>
+            break;
+        default: <p>@Show(block.Spans)</p> break;
+    }
+}
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    /// <summary>True for text from a document, which is shown as it is.</summary>
+    [Parameter] public bool IsDocument { get; set; }
+    [Parameter] public EventCallback<int> OnCite { get; set; }
+    [Parameter] public int? Active { get; set; }
+    private IReadOnlyList<Block> _blocks = [];
+    private readonly Dictionary<Block, int> _numbers = new(ReferenceEqualityComparer.Instance);
+    private string? _shown;
+
+    protected override void OnParametersSet()
+    {
+        if (_shown == Text) return;
+        _shown = Text;
+        _blocks = TextFormat.Parse(Text, IsDocument);
+        _numbers.Clear();
+        var n = 0;
+        foreach (var block in _blocks) if (block.Kind == BlockKind.Numbered) _numbers[block] = ++n; else if (block.Kind is BlockKind.Heading or BlockKind.Table) n = 0;
+    }
+
+    /// <summary>A citation is kept on the same line as the word before it.</summary>
+    private RenderFragment Show(IReadOnlyList<Span> spans) => @<text>@for (var i = 0; i < spans.Count; i++)
+    {
+        var s = spans[i];
+        if (s.Kind == SpanKind.Citation || i + 1 == spans.Count || spans[i + 1].Kind != SpanKind.Citation) { @One(s) }
+        else
+        {
+            var text = s.Text.TrimEnd();
+            var cut = s.Kind == SpanKind.Text ? text.LastIndexOf(' ') + 1 : 0;
+            @text[..cut]<span class="keep">@One(s with { Text = text[cut..] })@One(spans[++i])</span>
+        }
+    }</text>;
+
+    private RenderFragment One(Span s) => @<text>@switch (s.Kind)
+    {
+        case SpanKind.Bold: <strong>@s.Text</strong> break;
+        case SpanKind.Code: <code>@s.Text</code> break;
+        case SpanKind.Citation: <button type="button" class="cite @(Active == s.Number ? "active" : "")" title="Show source @s.Number" aria-label="Show source @s.Number" @onclick="() => OnCite.InvokeAsync(s.Number)">@s.Number</button> break;
+        default: @s.Text break;
+    }</text>;
+}

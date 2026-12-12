@@ -1,0 +1,13 @@
+[
+{"detectedMediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "title": "Halden H1 arm maintenance guide, revision 60"},
+["title", "", "", "Halden H1 arm maintenance guide, revision 60", null],
+["heading", "", "Halden H1 arm maintenance guide, revision 60", "Scope", null],
+["paragraph", "", "Halden H1 arm maintenance guide, revision 60 > Scope", "The team reviewed the open actions and agreed on owners for each of them. Routine inspections were completed on schedule and no further work was requested. Suppliers were informed of the revised plan and confirmed their delivery windows. Measurements were repeated on three separate days to rule out temperature effects.", null],
+["heading", "", "Halden H1 arm maintenance guide, revision 60", "Torque settings", null],
+["paragraph", "", "Halden H1 arm maintenance guide, revision 60 > Torque settings", "Tighten the base bolts of the Halden H1 arm (revision 60) to 80 newton metres.", null],
+["paragraph", "", "Halden H1 arm maintenance guide, revision 60 > Torque settings", "Operators are expected to record any deviation in the shift log before handover. Operators are expected to record any deviation in the shift log before handover. Operators are expected to record any deviation in the shift log before handover.", null],
+["heading", "", "Halden H1 arm maintenance guide, revision 60", "Service intervals", null],
+["table", "", "Halden H1 arm maintenance guide, revision 60 > Service intervals", "Part | Interval in hours\nDrive belt | 1600\nBearing set | 4600", [[0, 0, 1, 1, true, "Part"], [0, 1, 1, 1, true, "Interval in hours"], [1, 0, 1, 1, false, "Drive belt"], [1, 1, 1, 1, false, "1600"], [2, 0, 1, 1, false, "Bearing set"], [2, 1, 1, 1, false, "4600"]]],
+["paragraph", "", "Halden H1 arm maintenance guide, revision 60 > Service intervals", "Routine inspections were completed on schedule and no further work was requested. Operators are expected to record any deviation in the shift log before handover. Measurements were repeated on three separate days to rule out temperature effects.", null],
+[]
+]

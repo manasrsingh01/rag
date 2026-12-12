@@ -1,0 +1,199 @@
+@page "/library"
+@implements IDisposable
+@inject LibraryQueries Queries
+@inject LibraryService Service
+@inject CollectionFolders Folders
+@inject IFinder Finder
+@inject UiState Ui
+@inject Browser Js
+
+<PageTitle>Documents · LocalRag</PageTitle>
+
+<div class="page">
+    <div class="tabs" role="tablist">
+        @foreach (var c in _collections)
+        {
+            <button type="button" role="tab" aria-selected="@((c.Id == Ui.CollectionId) ? "true" : "false")" @onclick="() => Choose(c.Id)">@c.Name<span>@c.Documents</span></button>
+        }
+        @if (_adding) { <form @onsubmit="CreateAsync"><input @ref="_nameBox" @bind="_newName" placeholder="Collection name" aria-label="Collection name" maxlength="60" /><button class="primary">Create</button><button type="button" @onclick="() => _adding = false">Cancel</button></form> }
+        else { <button type="button" class="add" @onclick="() => _adding = true"><Icon Name="plus" />New collection</button> }
+    </div>
+
+    @if (_current is { } current)
+    {
+        <header class="title"><h1>@current.Name</h1>
+            <div class="actions">
+                <button type="button" class="primary" @onclick="@(() => Pick(false))"><Icon Name="upload" />Add files</button>
+                <button type="button" @onclick="@(() => Pick(true))"><Icon Name="folder" />Add a folder</button>
+            </div>
+        </header>
+
+        <section class="location">
+            <Icon Name="folder" />
+            @if (_editing)
+            {
+                <form @onsubmit="SaveAsync">
+                    <label>Name<input @bind="_editName" maxlength="60" /></label>
+                    <label>Folder<input @bind="_editFolder" /></label>
+                    <p class="hint">New files will be saved in this folder. Files that are already stored are not moved.</p>
+                    <div class="actions"><button class="primary">Save</button><button type="button" @onclick="() => _editing = false">Cancel</button>
+                        @if (_collections.Count > 1) { <ConfirmButton Class="danger-text" Title="Delete this collection" Question="Remove all its documents and conversations? Your files stay in the folder." OnConfirm="DeleteCollectionAsync">Delete collection</ConfirmButton> }</div>
+                </form>
+            }
+            else
+            {
+                <div class="what"><strong title="@_folder">@Chat.Short(_folder)</strong><span>Files you add are saved here. @(current.Watch ? "Files that you put in, change, or delete here are picked up within seconds." : "Click “Check folder” after putting files in yourself.")</span>
+                    <label class="switch"><input type="checkbox" role="switch" checked="@current.Watch" @onchange="e => WatchAsync((bool)e.Value!)" /><i></i>Follow this folder automatically</label></div>
+                <div class="actions">
+                    <button type="button" @onclick="Reveal">Show in Finder</button>
+                    @if (!current.Watch) {<button type="button" @onclick="ScanAsync" disabled="@_scanning" title="Import files that were put into the folder or changed there"><Icon Name="refresh" />@(_scanning ? "Checking…" : "Check folder")</button>}
+                    <button type="button" class="quiet" title="Change name or folder" aria-label="Change name or folder" @onclick="Edit"><Icon Name="edit" /></button>
+                </div>
+            }
+        </section>
+
+        @if (current.Documents > 0)
+        {
+        <div class="filters">
+            <label class="find"><Icon Name="search" /><input type="search" placeholder="Find by name or tag" aria-label="Find a document" value="@_search" @oninput="e => FilterAsync(e.Value?.ToString(), _status)" /></label>
+            @foreach (var (status, label, count) in new (DocumentStatus?, string, int)[] { (null, "All", current.Documents), (DocumentStatus.Working, "In progress", current.Working), (DocumentStatus.Failed, "Needs attention", current.Failed) })
+            {
+                if (status is null || count > 0 || _status == status) { <button type="button" class="filter @(_status == status ? "on" : "")" aria-pressed="@((_status == status) ? "true" : "false")" @onclick="() => FilterAsync(_search, status)">@label <span>@count</span></button> }
+            }
+        </div>
+        }
+
+        @if (_page.Items.Count > 0)
+        {
+            <ul class="documents">
+                @foreach (var d in _page.Items)
+                {
+                    <li @key="d.SourceId">
+                        <span class="type">@Kind(d.Name)</span>
+                        <div class="name"><strong title="@d.Path">@d.Name</strong><span>@(Below(d.Path) is { Length: > 0 } sub ? $"{sub} · " : "")@Size(d.SizeBytes)@(d.Note is null ? "" : $" · {d.Note}")</span>
+                            @if (_tagging == d.SourceId) { <form class="tag-form" @onsubmit="() => SaveTagsAsync(d.SourceId)"><input @ref="_tagBox" @bind="_tagText" aria-label="Tags" placeholder="Tags, separated by commas" /><button class="primary">Save</button><button type="button" @onclick="() => _tagging = null">Cancel</button></form> }
+                            else if (d.Tags.Count > 0) { <div class="tags">@foreach (var t in d.Tags) { <button type="button" title="Show documents with this tag" @onclick="() => FilterAsync(t, _status)">@t</button> }</div> }</div>
+                        @switch (d.Status)
+                        {
+                            case DocumentStatus.Ready: <span class="state ready"><Icon Name="check" />Ready</span> break;
+                            case DocumentStatus.Working: <span class="state working"><span class="pulse"></span>@d.Step@(d.Updating ? " new version" : "")</span> break;
+                            default: <span class="state failed" title="@d.Error"><Icon Name="warn" />@d.Error</span> break;
+                        }
+                        <div class="row-actions">
+                            @if (d.Status == DocumentStatus.Failed) { <button type="button" @onclick="() => RetryAsync(d.SourceId)">Retry</button> }
+                            <button type="button" class="quiet" title="Edit tags" aria-label="Edit tags" @onclick="() => EditTags(d)"><Icon Name="tag" /></button>
+                            <button type="button" class="quiet" title="Show in Finder" aria-label="Show in Finder" @onclick="() => Show(d.Path)"><Icon Name="open" /></button>
+                            <ConfirmButton Title="Remove from the library" Question="Remove it and erase answers that used it? The file stays in its folder but is not added again by itself." Action="Remove" OnConfirm="() => RemoveAsync(d.SourceId)"><Icon Name="trash" /></ConfirmButton>
+                        </div>
+                    </li>
+                }
+            </ul>
+            @if (_page.Total > LibraryQueries.PageSize)
+            {
+                <div class="pager"><button type="button" disabled="@(_number == 0)" @onclick="() => GoAsync(_number - 1)">Previous</button><span>@(_number * LibraryQueries.PageSize + 1)–@Math.Min(_page.Total, (_number + 1) * LibraryQueries.PageSize) of @_page.Total</span><button type="button" disabled="@((_number + 1) * LibraryQueries.PageSize >= _page.Total)" @onclick="() => GoAsync(_number + 1)">Next</button></div>
+            }
+        }
+        else if (current.Documents > 0) { <p class="empty">No documents match.</p> }
+        else
+        {
+            <button type="button" class="dropzone" @onclick="@(() => Pick(false))"><Icon Name="upload" /><strong>Drop files or folders here</strong><span>or click to choose them. @FileKinds.Examples.</span></button>
+        }
+    }
+</div>
+
+@code {
+    private IReadOnlyList<CollectionInfo> _collections = [];
+    private CollectionInfo? _current;
+    private DocumentPage _page = new(0, []);
+    private string _folder = "", _newName = "", _editName = "", _editFolder = "";
+    private string? _search;
+    private DocumentStatus? _status;
+    private int _number;
+    private bool _adding, _editing, _scanning, _focusTags;
+    private Guid? _tagging;
+    private string _tagText = "";
+    private ElementReference _tagBox;
+    private ElementReference _nameBox;
+    private readonly CancellationTokenSource _closed = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Ui.LibraryChanged += Refresh;
+        await LoadAsync();
+        _ = InvokeAsync(WatchAsync);
+    }
+
+    /// <summary>Follows the importer, which is a separate program, while it has work to do.</summary>
+    private async Task WatchAsync()
+    {
+        try
+        {
+            for (var idle = 0; ; idle++)
+            {
+                await Task.Delay(1500, _closed.Token);
+                if (_current is not { Working: > 0 } && idle % 4 != 0) continue;
+                await LoadAsync();
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private void Refresh() => _ = InvokeAsync(async () => { if (_closed.IsCancellationRequested) return; await LoadAsync(); StateHasChanged(); });
+
+    private async Task LoadAsync()
+    {
+        _collections = await Queries.CollectionsAsync(default);
+        _current = _collections.FirstOrDefault(c => c.Id == Ui.CollectionId) ?? _collections.FirstOrDefault();
+        if (_current is null) return;
+        Ui.Select(_current.Id);
+        _folder = await Folders.GetAsync(_current.Id, default);
+        _page = await Queries.DocumentsAsync(_current.Id, _search, _status, _number, default);
+    }
+
+    private async Task Choose(Guid id) { Ui.Select(id); (_search, _status, _number, _editing) = (null, null, 0, false); await LoadAsync(); }
+    private async Task FilterAsync(string? search, DocumentStatus? status) { (_search, _status, _number) = (search, status, 0); await LoadAsync(); }
+    private async Task GoAsync(int page) { _number = page; await LoadAsync(); }
+    private async Task Pick(bool folder) => await Js.RunAsync("pick", folder);
+    private void Edit() => (_editing, _editName, _editFolder) = (true, _current!.Name, Chat.Short(_folder));
+    private void Reveal() { if (!Finder.Reveal(_folder)) Ui.Say("The folder is created when you add the first file."); }
+    private void Show(string path) { if (!Finder.Reveal(path)) Ui.Say("The original file was moved or deleted. Its content can still be searched.", isError: true); }
+
+    private Task CreateAsync() => TryAsync(async () => { var c = await Service.CreateCollectionAsync(_newName, default); (_newName, _adding) = ("", false); await Choose(c.Id); });
+    private Task SaveAsync() => TryAsync(async () => { await Service.RenameCollectionAsync(_current!.Id, _editName, default); await Folders.SetAsync(_current.Id, _editFolder, default); _editing = false; await LoadAsync(); Ui.ConversationsChanged(); });
+    private Task DeleteCollectionAsync() => TryAsync(async () => { await Service.DeleteCollectionAsync(_current!.Id, default); _editing = false; Ui.Select(null); await LoadAsync(); Ui.ConversationsChanged(); });
+    private Task RetryAsync(Guid id) => TryAsync(async () => { await Service.RetryAsync(id, default); await LoadAsync(); });
+    private Task RemoveAsync(Guid id) => TryAsync(async () => { await Service.DeleteSourceAsync(id, default); await LoadAsync(); });
+
+    private Task WatchAsync(bool on) => TryAsync(async () => { await Folders.WatchAsync(_current!.Id, on, default); await LoadAsync(); });
+    private void EditTags(DocumentInfo d) => (_tagging, _tagText, _focusTags) = (d.SourceId, string.Join(", ", d.Tags), true);
+    private Task SaveTagsAsync(Guid id) => TryAsync(async () => { await Service.SetTagsAsync(id, _tagText.Split(','), default); _tagging = null; await LoadAsync(); Ui.ConversationsChanged(); });
+    protected override async Task OnAfterRenderAsync(bool first) { if (_focusTags && _tagging is not null) { _focusTags = false; try { await _tagBox.FocusAsync(); } catch (InvalidOperationException) { } } }
+
+    private Task ScanAsync() => TryAsync(async () =>
+    {
+        _scanning = true;
+        StateHasChanged();
+        try
+        {
+            var found = await Folders.ScanAsync(_current!.Id, default);
+            var added = found.Count(f => f.Outcome is "queued" or "duplicate" or "renamed");
+            var removed = found.Count(f => f.Outcome == "removed_before");
+            Ui.Say(added == 0 ? "No new or changed files." + (removed > 0 ? " Files that you removed from the library stay out. To add one again, use “Add files”." : "") : $"Found {added} new or changed {(added == 1 ? "file" : "files")}.");
+        }
+        finally { _scanning = false; }
+        await LoadAsync();
+    });
+
+    private async Task TryAsync(Func<Task> action)
+    {
+        try { await action(); }
+        catch (RagException e) { var text = ErrorText.Explain(e.Code); Ui.Say(char.ToUpperInvariant(text[0]) + text[1..] + ".", isError: true); }
+        catch (Exception e) { Ui.Say($"That did not work: {ErrorText.Explain(SafeError.Describe(e))}.", isError: true); }
+    }
+
+    private string Below(string path) { var folder = Path.GetDirectoryName(path) ?? ""; return folder == _folder ? "" : folder.StartsWith(_folder + "/", StringComparison.Ordinal) ? folder[(_folder.Length + 1)..] : Chat.Short(folder); }
+    private static string Kind(string name) => Path.GetExtension(name).TrimStart('.').ToUpperInvariant() is var e && e.Length > 4 ? e[..4] : e;
+    private static string Size(long bytes) => bytes < 1_000_000 ? $"{Math.Max(1, bytes / 1000)} KB" : $"{bytes / 1_000_000.0:F1} MB";
+    public void Dispose() { Ui.LibraryChanged -= Refresh; _closed.Cancel(); }
+}
