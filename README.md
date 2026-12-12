@@ -2,6 +2,10 @@
 
 Ask questions about your own documents and get answers with sources. Everything runs on your own Mac, and no document, question, or answer leaves it.
 
+![LocalRag answers a question about a spreadsheet. Next to the answer, the source panel shows the calculated table and the query behind it.](docs/images/screenshot.png)
+
+*A question about a sample spreadsheet, with the calculation behind the answer.*
+
 **Status:** usable, and built in phases. Every planned feature except security hardening, performance work, and backups is in place. See [limitations](#limitations).
 
 ![Architecture: the browser and terminal connect to a .NET application, which uses local language models, local storage, and an isolated document parser.](docs/images/architecture.svg)

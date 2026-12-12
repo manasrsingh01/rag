@@ -125,7 +125,7 @@ progress::-webkit-progress-value { background: var(--accent); transition: width 
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 18px; }
 dt { color: var(--muted); }
 dd { overflow-wrap: anywhere; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; overflow-wrap: normal; }
 table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: var(--muted); }

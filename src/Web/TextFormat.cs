@@ -28,7 +28,10 @@ public static partial class TextFormat
                 for (; i < lines.Length && lines[i].Contains('|'); i++)
                 {
                     if (Divider().IsMatch(lines[i])) continue;
-                    rows.Add([.. lines[i].Trim().Trim('|').Split('|').Select(c => Spans(c.Trim(), document))]);
+                    var cells = lines[i].Trim().Trim('|').Split('|').Select(c => c.Trim());
+                    // Long column names such as average_downtime may break after an underscore, so the table stays narrow.
+                    if (document && rows.Count == 0) cells = cells.Select(c => c.Replace("_", "_\u200B"));
+                    rows.Add([.. cells.Select(c => Spans(c, document))]);
                 }
                 i--;
                 blocks.Add(new(BlockKind.Table, [], rows));

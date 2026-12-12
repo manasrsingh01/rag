@@ -420,9 +420,10 @@ public sealed class WebTests : IAsyncLifetime
     [Fact]
     public void Document_tables_with_two_columns_are_shown_as_tables()
     {
-        var blocks = TextFormat.Parse("Use A | B here.\nText\n\nsite | average\nOslo | 12.5\nBergen | 9", document: true);
+        var blocks = TextFormat.Parse("Use A | B here.\nText\n\nsite | average_cost\nOslo | 12.5\nBergen | 9", document: true);
         Assert.Equal([BlockKind.Paragraph, BlockKind.Paragraph, BlockKind.Table], blocks.Select(b => b.Kind));
         Assert.Equal(3, blocks[2].Rows.Count);
+        Assert.Equal("average_\u200Bcost", blocks[2].Rows[0][1][0].Text);
     }
 
     [Theory]
