@@ -1,0 +1,30 @@
+# Weekly update suggestions, as pull requests. Nothing is merged automatically.
+#
+# Left out on purpose, so update these by hand:
+# - Parser packages: parser/pyproject.toml fixes a cut-off date, and the tests on GitHub don't run the real parser.
+# - .NET SDK: its version and checksum are also in scripts/install-tools.sh, and both must change together.
+# Every Monday the Tests workflow still checks the .NET and parser packages for known vulnerabilities.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories: ["/src/*", "/tests/*"]
+    schedule: { interval: weekly, day: tuesday }
+    cooldown: { default-days: 7 } # the pinning rule in docs/dependencies.md
+    open-pull-requests-limit: 5
+    groups:
+      dotnet-minor-and-patch: { patterns: ["*"], update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: tuesday }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }
+
+  # The tests on GitHub don't build this image. Before merging, run ./scripts/build.sh and ./scripts/check-end-to-end.sh.
+  - package-ecosystem: docker
+    directory: /parser
+    schedule: { interval: weekly, day: tuesday }
+    cooldown: { default-days: 7 }
+    ignore: # the parser needs Python 3.13
+      - { dependency-name: python, update-types: ["version-update:semver-major", "version-update:semver-minor"] }
