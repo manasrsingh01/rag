@@ -34,11 +34,11 @@ Measured on a 24 GB Mac (M5 Pro) with **made-up documents**. Your results will d
 
 | What | Result |
 |---|---|
-| Practice questions answered correctly | 90% to 93% on three sets, 93 questions in total |
+| Practice questions answered correctly | 90% to 95% on three sets, 93 questions in total |
 | Questions that the documents cannot answer | All 20 refused instead of guessed |
 | Spreadsheet questions compared with exact results | 33 of 34 right |
-| Time to the first word | 1.7 seconds typically, 95% within 2.9 seconds. The slowest of the 93 took 4.3 seconds. |
-| With 10,000 text files | 50 of 50 lookups right. First word in 3.4 seconds typically, 95% within 3.5 seconds. |
+| Time to the first word | 1.7 seconds typically, 95% within 3.2 seconds. The slowest of the 93 took 4.1 seconds. |
+| With 10,000 text files | 50 of 50 lookups right. First word in 3.1 seconds typically, 95% within 3.4 seconds. |
 | Importing those 10,000 short text files | 12 minutes |
 | Reading digital PDFs | About 95 pages per minute |
 | Reading scans | About 44 pages per minute |

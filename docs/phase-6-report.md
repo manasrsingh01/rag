@@ -6,7 +6,7 @@ Date: 2026-12-13. This was the last planned phase.
 
 | Area | Result |
 |---|---|
-| Speed | The model gets less text, chosen so that no evidence is lost. Details below. |
+| Speed | The model usually gets less text, without a loss in measured accuracy. Details below. |
 | Backup and restore | `./rag backup` and `./rag restore`, encrypted with a password. A backup is read back and checked before it counts as done. |
 | Keys | In the macOS Keychain. Existing key files are moved there and deleted at the next start. |
 | Failures | Imports wait, without using up attempts, when a service is down, less than 2 GB of disk space is free, or macOS is very short of memory. Messages name the missing service or model. |
@@ -21,8 +21,8 @@ Measured on a 24 GB M5 Pro with made-up documents.
 
 | Target | Practice library, 127 files | 10,000 text files |
 |---|---|---|
-| First word within 4 s (p95) | @@P95@@ | @@BIG@@ |
-| Search within 1 s (p95) | @@RET@@ | @@BIGRET@@ |
+| First word within 4 s (p95) | 3.2 s over all 93 questions. Typical: 1.7 s. Slowest: 4.1 s. | 3.4 s. Typical: 3.1 s. |
+| Search within 1 s (p95) | 1.07 s, slightly missed | 1.2 s, missed |
 | Questions stay quick during an import | First word 1.7 s typically, 4.3 s at most, for 18 questions | Not measured |
 
 The largest request of the practice questions is the one that took longest. It needs four pieces of one long price list.
@@ -36,9 +36,9 @@ The practice documents are short, and hid a problem. With 10,000 made-up service
 | Before | 5.8 s | 6.1 s | 50 of 50 |
 | Limit of 2,200 tokens | 3.7 s | 4.7 s | 50 of 50 |
 | Limit of 1,800 tokens | 3.4 s | 3.5 s | 50 of 50 |
-| Final version | @@BIGLINE@@ |
+| Final version | 3.1 s | 3.4 s | 50 of 50 |
 
-The limit can be passed, up to 4,000 tokens, by a passage that covers a word or code in the question that nothing earlier covers. A lower fixed limit was rejected: questions that compare four reports lost evidence in 15 of 15 cases. With this rule they kept it in @@MULTI@@.
+The limit can be passed, up to 4,000 tokens, by a passage that covers a word or code in the question that nothing earlier covers. A lower fixed limit was rejected: questions that compare four reports lost evidence in 15 of 15 cases. With this rule they kept it in all 45 tests with two, three, or four reports.
 
 - **Import:** 704 s, or 14 files per second.
 - **Tried without effect:** larger batches and other cache settings of the model server.
@@ -48,12 +48,12 @@ The limit can be passed, up to 4,000 tokens, by a passage that covers a word or 
 
 | Set | Phase 4 | Now |
 |---|---|---|
-| Main, 60 questions | 93.3% | @@Q1@@ |
-| Held back, 20 questions | 90.0% | @@Q2@@ |
-| Complex, 13 questions | 92.3% | @@Q3@@ |
-| Spreadsheet calculations, 34 questions | 33 right | @@CALC@@ |
+| Main, 60 questions | 93.3% | 95.0% |
+| Held back, 20 questions | 90.0% | 90.0% |
+| Complex, 13 questions | 92.3% | 92.3% |
+| Spreadsheet calculations, 34 questions | 33 right | 33 right |
 
-All of these questions have been used during development, so new ones may do worse.
+One more question is right than before, which can be chance. One question that was already answered wrong now also misses part of its evidence. All of these questions have been used during development, so new ones may do worse.
 
 **A mistake found on the way:** the first version of the new limit passed all three question sets, but made the app refuse a spreadsheet question whose result was right. A short, irrelevant passage had slipped into the prompt. The end-to-end check caught it. The rule is corrected and has a test of its own.
 
@@ -61,8 +61,8 @@ All of these questions have been used during development, so new ones may do wor
 
 | Check | Result |
 |---|---|
-| Automated tests | @@TESTS@@ |
-| End to end, on the installed app | @@E2E@@ |
+| Automated tests | 203 .NET and 5 parser tests passed |
+| End to end, on the installed app | 34 of 34 passed, twice in a row |
 | Network ports | No service answers without its key or from another website's page |
 | Known vulnerabilities | None in the .NET packages or in the 112 Python packages |
 | Backup of the 10,000 files | 5 s and 30 MB, while the app was running |
@@ -80,7 +80,7 @@ With every model loaded, the services hold about 2 GB of their own, plus about 7
 
 - **A completely full disk and very low memory.** The waiting is tested with simulated values only.
 - **10,000 large PDFs, or the planned 20 GB.** At about 95 pages per minute, 200,000 pages would take about 35 hours.
-- **A restore on another Mac,** and `./setup.sh` from an empty folder. Its three steps were tested that way before they were joined.
+- **A restore on another Mac,** and `./setup.sh` from an empty folder. It was run on the existing installation, and its three steps were tested from an empty folder before they were joined.
 - **An independent security test.** The review was done by the project itself.
 
 ## Differences from the specification
