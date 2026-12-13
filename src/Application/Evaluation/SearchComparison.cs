@@ -70,7 +70,7 @@ public sealed class SearchComparison(AskService ask, FileStore files, ITokenCoun
                 {
                     var evidence = x.First.Question.Evidence;
                     var hits = x.Second.Take(_options.SearchLimit).Select(i => i.Hit).ToList();
-                    var passages = AskService.SelectPassages(hits, _options);
+                    var passages = AskService.SelectPassages(hits, _options, x.First.Question.Question);
                     return new SearchScore(x.First.Name, x.First.Question.Id, Metrics.Score(evidence, [.. hits.Select(h => (h.Path, h.Chunk.Text))]),
                         evidence.All(e => passages.Any(p => Metrics.Contains(e, p.Path, p.Text))));
                 })], top ?? [], speed);

@@ -33,7 +33,7 @@ Pinned in `scripts/install-tools.sh`, `Directory.Packages.props`, and `parser/uv
 
 Markdig and HtmlSanitizer, proposed for Phase 5, are not used. The app turns a small, fixed subset of Markdown into page elements itself, so no HTML from a model or document reaches the page.
 
-Homebrew is no longer needed. OpenTelemetry and Http.Resilience are not used yet.
+Homebrew is no longer needed. Http.Resilience is not used yet.
 
 ## Added in Phase 4
 
@@ -50,6 +50,16 @@ Homebrew is no longer needed. OpenTelemetry and Http.Resilience are not used yet
 TreeSitter.DotNet, proposed for Phase 4, is not used. Source code is split at blank lines and definitions by the project's own code.
 
 **Check on 2026-12-13:** all 125 .NET packages, including indirect ones, have permissive licenses: 101 MIT, 19 Apache-2.0, 4 BSD-3-Clause, and SQLite's own license file. NuGet lists no known vulnerability for any of them.
+
+## Added in Phase 6
+
+| Item | Version | License | Use |
+|---|---|---|---|
+| OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.21.0 | Apache-2.0 | Optional step times for a collector on this Mac |
+| pip-audit | Newest before 2026-12-05 | Apache-2.0 | Development only: known vulnerabilities in Python packages |
+| GitHub Actions: checkout 7.0.1, setup-dotnet 6.1.0, setup-uv 10.4.2 | Pinned by commit | MIT | Tests on GitHub |
+
+**Check on 2026-12-13:** pip-audit found no known vulnerability in the 112 locked Python packages. Their licenses, as the packages state them, all allow commercial use: mostly MIT, BSD, and Apache-2.0, with MPL-2.0 for certifi and part of tqdm. The layout and table models now have checksums in `parser/Dockerfile`.
 
 ## Tools proposed in Phase 0
 
@@ -128,7 +138,6 @@ Docling [supports](https://github.com/docling-project/docling/blob/main/docs/usa
 
 ## Still to check
 
-- Licenses and known vulnerabilities of the indirect Python packages
 - License of the PP-OCR v2.0 line direction model
 
 Docling's layout models are Apache-2.0 and its table models are CDLA-Permissive-2.0, according to their model cards.

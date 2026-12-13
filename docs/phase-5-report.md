@@ -14,7 +14,7 @@ Date: 2026-12-12. Built before Phase 4, as requested. Open it with `./rag open`.
 | File location | Each collection shows its folder. Added files are saved there under a safe name, and existing files are never overwritten. |
 | Details | Passages given to the model, scores, the full prompt, and timings |
 | Settings | Service status, the models in use, and index rebuild |
-| REST API | Everything above, described at `/openapi/v1.json`. It needs the key in `secrets/api.key`. |
+| REST API | Everything above, described at `/openapi/v1.json`. It needs the key that `./rag key` shows. |
 
 ## Security
 
@@ -56,7 +56,7 @@ The final check in the Phase 3 report was run before the follow-up change.
 
 | Item | Status |
 |---|---|
-| Keys in the macOS Keychain | Files that only your account can read. Planned for Phase 6. |
+| Keys in the macOS Keychain | Done in Phase 6 |
 | Filters for file type, date, and tag | Not built. Planned with Phase 4. Collections can be filtered. |
 | Backup, restore, and OpenTelemetry | Phase 6 |
 | First word within 4 s (p95) | Missed: 5.6 to 6.0 s in the [Phase 3 final check](phase-3-report.md) |

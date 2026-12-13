@@ -57,7 +57,15 @@ public interface IVectorIndex
     Task<long> CountAsync(IndexVersion index, Guid? documentId, CancellationToken ct);
 }
 
-public sealed record ServiceStatus(string Name, string Purpose, bool Running);
+/// <param name="Detail">Says more than running or not, such as the free disk space.</param>
+public sealed record ServiceStatus(string Name, string Purpose, bool Running, string? Detail = null);
+
+/// <summary>Whether this Mac has room for more work.</summary>
+public interface IMachine
+{
+    /// <summary>An error code while imports should wait, or null.</summary>
+    string? Shortage();
+}
 
 /// <summary>Shows a file or folder in the Finder, without opening it.</summary>
 public interface IFinder
@@ -83,8 +91,23 @@ public static class SafeError
     public static string Describe(Exception error) => error switch
     {
         RagException known => known.Code,
+        _ when IsDiskFull(error) => "disk_full",
         HttpRequestException http => $"unexpected_HttpRequestException_{http.StatusCode?.ToString() ?? http.HttpRequestError.ToString()}",
         _ when error.GetType().GetProperty("StatusCode")?.GetValue(error) is { } status => $"unexpected_{error.GetType().Name}_{status}",
         _ => $"unexpected_{error.GetType().Name}",
+    };
+
+    private static bool IsDiskFull(Exception error) => error is IOException && (error.HResult & 0xffff) == 28 // ENOSPC
+        || error is Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 13 } || error.InnerException is { } inner && IsDiskFull(inner);
+
+    /// <summary>A model server or the search index is stopped or still starting. The document is not the problem.</summary>
+    public static bool IsOutage(Exception error) => error switch
+    {
+        System.Net.Sockets.SocketException => true,
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.ServiceUnavailable } or HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.ResponseEnded } => true,
+        AggregateException many => many.InnerExceptions.Any(IsOutage),
+        _ when error.GetType().GetProperty("StatusCode")?.GetValue(error)?.ToString() == "Unavailable" => true, // Qdrant
+        _ when error.GetType().GetProperty("Status")?.GetValue(error) is 503 => true, // a model that is loading
+        _ => error.InnerException is { } inner && IsOutage(inner),
     };
 }

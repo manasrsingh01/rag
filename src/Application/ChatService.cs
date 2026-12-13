@@ -13,7 +13,7 @@ public sealed record ConversationDetail(ConversationInfo Info, IReadOnlyList<Mes
 public sealed record MessageDetail(Message Message, IReadOnlyList<MessageSource> Sources);
 
 /// <summary>Answers questions inside saved conversations.</summary>
-public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskService ask, LibraryService library, AnswerVerifier verifier)
+public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskService ask, LibraryService library, AnswerVerifier verifier, ISystemStatus? status = null)
 {
     /// <summary>The answer is saved as it ends, however it ends: finished, stopped by the caller, or failed.</summary>
     public async IAsyncEnumerable<AnswerEvent> AskAsync(Guid collectionId, Guid? conversationId, string question, [EnumeratorCancellation] CancellationToken ct, SearchFilter? filter = null)
@@ -54,7 +54,8 @@ public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskServ
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception e)
                 {
-                    (message.State, message.ErrorCode) = (MessageState.Failed, SafeError.Describe(e));
+                    (message.State, message.ErrorCode) = (MessageState.Failed, await WhyAsync(e));
+                    Telemetry.Failed("answer", message.ErrorCode);
                     item = new AnswerFailed(error = ErrorText.Explain(message.ErrorCode));
                 }
                 if (item is AnswerText part) text.Append(part.Text);
@@ -71,6 +72,14 @@ public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskServ
             await SaveAsync(message, passages);
         }
         if (done is not null) yield return done; // after saving, so a reader can load it at once
+    }
+
+    /// <summary>Names the service that is down, so the user knows what to do.</summary>
+    private async Task<string> WhyAsync(Exception error)
+    {
+        if (!SafeError.IsOutage(error) || status is null) return SafeError.Describe(error);
+        var down = (await status.GetAsync(CancellationToken.None)).FirstOrDefault(s => !s.Running && s.Detail is null && s.Name != "Importer");
+        return down is null ? "service_unavailable" : $"{down.Name.ToLowerInvariant().Replace(' ', '_')}_unavailable";
     }
 
     private async Task SaveAsync(Message message, IReadOnlyList<Passage> passages)

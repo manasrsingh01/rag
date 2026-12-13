@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 namespace LocalRag.Infrastructure;
 
 /// <summary>Checks the local services. Health addresses need no key and return no content.</summary>
-public sealed class SystemStatus(IHttpClientFactory http, IOptions<RagOptions> options) : ISystemStatus
+public sealed class SystemStatus(IHttpClientFactory http, IOptions<RagOptions> options, Machine machine) : ISystemStatus
 {
     public async Task<IReadOnlyList<ServiceStatus>> GetAsync(CancellationToken ct)
     {
@@ -18,7 +18,9 @@ public sealed class SystemStatus(IHttpClientFactory http, IOptions<RagOptions> o
             Check("Search index", "Stores and searches passages", $"http://127.0.0.1:{o.QdrantHttpPort}/healthz", ct),
         };
         if (reranker is not null) checks.Insert(2, Check("Reranking model", "Puts the best passages first", $"http://127.0.0.1:{reranker.Port}/health", ct));
-        return [.. await Task.WhenAll(checks), new("Importer", "Reads and indexes new files", WorkerRuns(o))];
+        return [.. await Task.WhenAll(checks), new("Importer", "Reads and indexes new files", WorkerRuns(o)),
+            new("Disk space", "Imports wait when less than 2 GB is free", Disk.Free(o.Home) >= Disk.Reserve, $"{Disk.Free(o.Home) / 1_000_000_000} GB free"),
+            new("Memory", "Imports wait when macOS is very short of memory", !machine.MemoryLow, machine.MemoryLow ? "Very low" : "Enough")];
     }
 
     private async Task<ServiceStatus> Check(string name, string purpose, string url, CancellationToken ct)

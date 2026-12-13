@@ -6,6 +6,7 @@ using LocalRag.Application;
 using LocalRag.Infrastructure;
 using LocalRag.Web.Components;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -25,11 +26,12 @@ builder.WebHost.ConfigureKestrel(kestrel =>
 
 builder.Services.AddLocalSecurity();
 builder.Services.AddDataProtection().SetApplicationName("LocalRag").PersistKeysToFileSystem(new DirectoryInfo(settings.CookieKeysPath));
+builder.Services.AddOptions<KeyManagementOptions>().Configure<KeyStore>((o, keys) => o.XmlEncryptor = new CookieKeyEncryptor(keys));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
 {
     document.Info.Title = "LocalRag API";
-    document.Info.Description = "Send the key from secrets/api.key as a bearer token. The API is only reachable from this Mac.";
+    document.Info.Description = "Send the key that \"./rag key\" shows as a bearer token. The API is only reachable from this Mac.";
     return Task.CompletedTask;
 }));
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
@@ -37,7 +39,11 @@ builder.Services.AddScoped<LocalRag.Web.UiState>().AddScoped<LocalRag.Web.Browse
 builder.Services.AddHostedService<Startup>();
 
 var app = builder.Build();
-app.UseExceptionHandler(e => e.Run(Errors.WriteAsync));
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    ExceptionHandler = Errors.WriteAsync,
+    SuppressDiagnosticsCallback = c => c.Exception is RagException, // a wrong request, not a fault
+});
 app.UseMiddleware<RequestGuard>();
 app.UseAuthentication();
 app.UseAuthorization();

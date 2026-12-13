@@ -1,16 +1,15 @@
 #!/bin/bash
-# LocalRag: ./rag start | open | stop | status | ingest <path> | ask "<question>" | delete <path> | report | reindex | eval
+# LocalRag: ./rag start | open | stop | status | ingest <path> | ask "<question>" | delete <path> | report | reindex | eval | backup [file] | restore <file>
 set -uo pipefail
 export RAG_REPO="$(cd "$(dirname "$0")" && pwd)"
-source "$RAG_REPO/scripts/env.sh"
+source "$RAG_REPO/scripts/env.sh"; source "$RAG_REPO/scripts/keys.sh"
 umask 077
-RUN="$RAG_HOME/run"; LOGS="$RAG_HOME/logs"; KEY="$RAG_HOME/secrets/services.key"
+RUN="$RAG_HOME/run"; LOGS="$RAG_HOME/logs"
 
 setup() {
   mkdir -p "$RUN" "$LOGS" "$RAG_HOME"/{secrets,jobs,staging,files,qdrant,models}
   chmod 700 "$RAG_HOME" "$RAG_HOME"/{run,logs,secrets,jobs,staging,files,qdrant}
-  [ -s "$KEY" ] || openssl rand -hex 32 > "$KEY"
-  [ -s "$RAG_HOME/secrets/api.key" ] || openssl rand -hex 32 > "$RAG_HOME/secrets/api.key"
+  make_keys || exit 1
 }
 alive() { # a PID alone is not enough: it may have been reused after a restart
   local pid; pid=$(cat "$RUN/$1.pid" 2>/dev/null) && ps -p "$pid" -o command= 2>/dev/null | grep -qF -- "$2"
@@ -23,14 +22,19 @@ launch() { # name, identifying text, folder, command...
   ( set -m; cd "$dir"; nohup sandbox-exec -D LOCALRAG_DIR="$HOME/.localrag" -f "$RAG_REPO/config/loopback-only.sb" "$@" </dev/null >>"$LOGS/$name.log" 2>&1 & echo $! > "$RUN/$name.pid" )
 }
 wait_for() { # name, url
-  for _ in $(seq 120); do curl -fs -m 2 -o /dev/null "$2" && { echo "$1 ready"; return 0; }; sleep 0.5; done
-  echo "$1 did not start. See $LOGS" >&2; return 1
+  for _ in $(seq 120); do
+    curl -fs -m 2 -o /dev/null "$2" && { echo "$1 ready"; return 0; }
+    kill -0 "$(cat "$RUN/$1.pid" 2>/dev/null)" 2>/dev/null || break # it stopped, so waiting does not help
+    sleep 0.5
+  done
+  echo "$1 did not start. The last lines of $LOGS/$1.log:" >&2; tail -3 "$LOGS/$1.log" | cut -c1-300 >&2; return 1
 }
 serve() { # name, port, model file, options...
   # One server per model. llama-server's combined mode starts inner servers that do not ask for the key.
   local name=$1 port=$2 file=$3; shift 3
-  launch "$name" "--port $port " "$RAG_HOME/models" "$RAG_TOOLS/llama/llama-server" --host 127.0.0.1 --port "$port" --offline --no-ui --no-slots \
-    --cors-origins localhost --api-key-file "$KEY" --log-verbosity 2 --parallel 1 --n-gpu-layers 99 --model "$file" "$@"
+  [ -s "$RAG_HOME/models/$file" ] || { echo "The model $file is missing. Run ./scripts/install-tools.sh to download it again." >&2; exit 1; }
+  LLAMA_API_KEY="$(read_key services)" launch "$name" "--port $port " "$RAG_HOME/models" "$RAG_TOOLS/llama/llama-server" --host 127.0.0.1 --port "$port" --offline --no-ui --no-slots \
+    --cors-origins localhost --log-verbosity 2 --parallel 1 --n-gpu-layers 99 --model "$file" "$@"
 }
 candidates() { # compares embedding models, which need two extra servers for a few minutes
   serve qwen06 8083 Qwen3-Embedding-0.6B-Q8_0.gguf --embedding --pooling last --ctx-size 8192 --batch-size 8192 --ubatch-size 8192 --cache-ram 0
@@ -55,7 +59,7 @@ quit() { # name, identifying text
 start() {
   setup
   [ -x "$RAG_HOME/app/LocalRag.Worker" ] || { echo "Run scripts/build.sh first." >&2; exit 1; }
-  QDRANT__SERVICE__HOST=127.0.0.1 QDRANT__SERVICE__API_KEY="$(cat "$KEY")" QDRANT__TELEMETRY_DISABLED=true QDRANT__LOG_LEVEL=WARN \
+  QDRANT__SERVICE__HOST=127.0.0.1 QDRANT__SERVICE__API_KEY="$(read_key services)" QDRANT__TELEMETRY_DISABLED=true QDRANT__LOG_LEVEL=WARN \
   QDRANT__STORAGE__STORAGE_PATH="$RAG_HOME/qdrant/storage" QDRANT__STORAGE__SNAPSHOTS_PATH="$RAG_HOME/qdrant/snapshots" \
     launch qdrant qdrant-1.20.3/qdrant "$RAG_HOME/qdrant" "$RAG_HOME/bin/qdrant-1.20.3/qdrant"
   serve chat 8081 Qwen3.5-9B-Q4_K_M.gguf --ctx-size 16384 --reasoning off --cache-ram 512 --sleep-idle-seconds 900
@@ -70,7 +74,7 @@ start() {
 }
 browse() { # signs the browser in with a code that works once
   alive web LocalRag.Api || start || exit 1
-  local code; code=$(printf 'header = "Authorization: Bearer %s"' "$(cat "$RAG_HOME/secrets/api.key")" | curl -fs -K - -X POST http://127.0.0.1:5210/api/v1/sign-in-codes | sed -E 's/.*"code":"([0-9a-f]+)".*/\1/')
+  local code; code=$(printf 'header = "Authorization: Bearer %s"' "$(read_key api)" | curl -fs -K - -X POST http://127.0.0.1:5210/api/v1/sign-in-codes | sed -E 's/.*"code":"([0-9a-f]+)".*/\1/')
   [ -n "$code" ] && open "http://127.0.0.1:5210/sign-in?code=$code" || { echo "Could not sign in. See $LOGS/web.log" >&2; exit 1; }
 }
 halt() {
@@ -83,7 +87,10 @@ status() {
   [ "$(docker inspect -f '{{.State.Running}}' localrag-parser 2>/dev/null)" = true ] && echo "parser running" || echo "parser stopped (starts when needed)"
 }
 case "${1:-}" in
-  start) start ;; open) browse ;; stop) halt ;; status) status ;;
+  start) start ;; key) read_key api ;; open) browse ;; stop) halt ;; status) status ;;
   eval) case "${2:-}" in embedders) candidates "$@" ;; search) rerankers "$@" ;; *) cli "$@" ;; esac ;;
+  restore) # the old library stays in place unless the whole backup is good, so the app is always started again
+    case "${2:-}" in ""|-*) cli "$@"; exit ;; esac
+    halt; cli "$@"; result=$?; echo; start; exit $result ;;
   *) cli "$@" ;;
 esac

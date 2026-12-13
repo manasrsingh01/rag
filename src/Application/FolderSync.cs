@@ -56,7 +56,7 @@ public sealed class FolderSync(IDbContextFactory<RagDbContext> factory, LibraryS
             seen[key] = current with { Tried = true };
             if (last.Tried) continue; // it cannot be imported, so it is left alone until it changes
             var outcome = (await library.ImportAsync(path, collection.Name, retryFailed: false, ct, automatic: true)).Outcome;
-            if (outcome == "being_deleted_try_again") seen[key] = current;
+            if (outcome is "being_deleted_try_again" or "disk_full") seen[key] = current;
             if (outcome is "queued" or "duplicate" or "renamed") changes++;
         }
 

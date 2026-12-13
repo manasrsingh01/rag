@@ -58,8 +58,10 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
             allowed = await filter.Documents(db, collection.Id).ToListAsync(ct);
             if (allowed.Count == 0) throw new RagException("filter_matches_nothing");
         }
-        var query = await embedder.GenerateVectorAsync(question, cancellationToken: ct);
-        var hits = await vectors.SearchAsync(index, query, KeywordEncoder.Query(question), [collection.Id], allowed, _options.SearchDepth, ct);
+        ReadOnlyMemory<float> query;
+        using (Telemetry.Answer("embed")) query = await embedder.GenerateVectorAsync(question, cancellationToken: ct);
+        SearchHits hits;
+        using (Telemetry.Answer("search")) hits = await vectors.SearchAsync(index, query, KeywordEncoder.Query(question), [collection.Id], allowed, _options.SearchDepth, ct);
         var similarity = hits.ByMeaning.ToDictionary(h => h.ChunkId, h => h.Score);
         var ids = Fusion.Combine([[.. hits.ByMeaning.Select(h => h.ChunkId)], [.. hits.ByWords.Select(h => h.ChunkId)]], _options.SearchLimit);
 
@@ -77,20 +79,23 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         if (_options.Reranker.Length == 0 || found.Count < 2) return found;
 
         var profile = _options.Rerankers.FirstOrDefault(r => r.Name == _options.Reranker) ?? throw new RagException("unknown_reranker");
+        using var timing = Telemetry.Answer("rerank");
         var scores = await rerankers.Create(profile.Port).ScoreAsync(question, [.. found.Select(f => JobProcessor.EmbeddingText(f.Title, f.Section.HeadingPath, f.Chunk.Text))], ct);
         return [.. found.Zip(scores).OrderByDescending(x => x.Second).Select(x => x.First with { Relevance = x.Second })];
     }
 
     public async Task<IReadOnlyList<Passage>> RetrieveAsync(string question, string collectionName, CancellationToken ct, SearchFilter? filter = null) =>
-        SelectPassages(await RankAsync(question, collectionName, ct, filter), _options);
+        SelectPassages(await RankAsync(question, collectionName, ct, filter), _options, question);
 
-    internal static List<Passage> SelectPassages(IReadOnlyList<RankedChunk> ranked, RagOptions options)
+    /// <param name="question">Its words decide whether more than the usual amount of text is worth the wait.</param>
+    internal static List<Passage> SelectPassages(IReadOnlyList<RankedChunk> ranked, RagOptions options, string question)
     {
         var passages = new List<Passage>();
         if (ranked.Count == 0 || ranked.Max(r => r.Score) < options.MinScore) return passages;
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var usedSections = new HashSet<Guid>();
-        var budget = options.ContextTokens;
+        var (used, full) = (0, false);
+        var open = KeywordEncoder.Words(question).ToHashSet();
         foreach (var hit in ranked)
         {
             if (passages.Count == options.MaxPassages) break;
@@ -100,8 +105,14 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
             if (whole && !usedSections.Add(hit.Section.Id)) continue;
             var text = whole ? hit.Section.Text : hit.Chunk.Text;
             var size = whole ? hit.Section.TokenCount : hit.Chunk.TokenCount;
-            if (size > budget || !seen.Add($"{hit.Title}\n{hit.Section.HeadingPath}\n{text}")) continue;
-            budget -= size;
+            var covered = KeywordEncoder.Words($"{hit.Title} {hit.Section.HeadingPath} {text}").Where(open.Contains).ToHashSet();
+            // The model reads about 1000 tokens a second. Past the usual amount, only passages about a part of the question that nothing has covered yet are worth it.
+            // That also holds for short ones that would still fit: filling the gap with less relevant text once made the model refuse a right result.
+            full |= passages.Count > 0 && used + size > options.UsualContextTokens;
+            if (used + size > options.ContextTokens || full && covered.Count == 0) continue;
+            if (!seen.Add($"{hit.Title}\n{hit.Section.HeadingPath}\n{text}")) continue;
+            used += size;
+            open.ExceptWith(covered);
             passages.Add(new Passage($"S{passages.Count + 1}", hit.Title ?? System.IO.Path.GetFileName(hit.Path), hit.Path, hit.Section.HeadingPath,
                 whole ? hit.Section.PageStart : hit.Chunk.PageStart, whole ? hit.Section.PageEnd : hit.Chunk.PageEnd, text, size, hit.Score) { DocumentId = hit.DocumentId });
         }
@@ -135,6 +146,7 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
     public async Task<string> RewriteAsync(string question, IReadOnlyList<Turn> history, CancellationToken ct)
     {
         if (history.Count == 0) return question;
+        using var timing = Telemetry.Answer("rewrite");
         var conversation = string.Join("\n", history.TakeLast(3).Select(t => $"User: {t.Question}\nAssistant: {t.Answer}"));
         var response = await chat.GetResponseAsync(
         [
@@ -159,7 +171,11 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         if ((await tokens.CountAsync([asked], ct))[0] > 1000) throw new RagException("question_too_long");
         var question = await RewriteAsync(asked, history, ct);
         var passages = await RetrieveAsync(question, collectionName, ct, filter);
-        if (passages.Count > 0 && calculator is not null && await calculator.TryAsync(question, passages, ct) is { } calculation) passages = WithCalculation(calculation, passages);
+        if (passages.Count > 0 && calculator is not null)
+        {
+            using var timing = Telemetry.Answer("calculate");
+            if (await calculator.TryAsync(question, passages, ct) is { } calculation) passages = WithCalculation(calculation, passages);
+        }
         var retrievalMs = watch.ElapsedMilliseconds;
         yield return new AnswerSources(passages, question, retrievalMs);
         if (passages.Count == 0)
@@ -182,6 +198,8 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
             yield return new AnswerText(update.Text);
         }
 
+        if (firstToken is { } waited) Telemetry.Answer("first_word", waited);
+        Telemetry.Answer("total", watch.ElapsedMilliseconds);
         var text = answer.ToString().Trim();
         var refused = text.StartsWith(Refusal, StringComparison.OrdinalIgnoreCase);
         var problems = refused ? [] : CitationChecker.Check(text, question, passages).ToList();

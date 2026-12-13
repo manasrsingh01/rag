@@ -6,7 +6,7 @@ Ask questions about your own documents and get answers with sources. Everything 
 
 *A question about a sample spreadsheet, with the calculation behind the answer.*
 
-**Status:** usable, and built in phases. Every planned feature except security hardening, performance work, and backups is in place. See [limitations](#limitations).
+**Status:** all six planned phases are finished. See [limitations](#limitations).
 
 ![Architecture: the browser and terminal connect to a .NET application, which uses local language models, local storage, and an isolated document parser.](docs/images/architecture.svg)
 
@@ -17,19 +17,16 @@ Ask questions about your own documents and get answers with sources. Everything 
 You need:
 
 - A Mac with Apple Silicon. LocalRag was built and measured on one with 24 GB of memory. Less is untested.
-- About 20 GB of free disk space
+- About 25 GB of free disk space during the setup
 - Internet access for the setup only
-
-The complete setup was tested from an empty folder on that Mac, where it took about 8 minutes. Other Macs are untested. If a step fails, please open an issue.
 
 ```bash
 git clone https://github.com/manasrsingh01/rag.git && cd rag
-./scripts/install-tools.sh   # downloads about 7 GB of tools and models
-./scripts/build.sh           # downloads packages, then builds the application and the parser image
-./rag start
+./setup.sh      # downloads about 7 GB of tools and models, builds, and starts
+./rag open
 ```
 
-No password is needed, and nothing is installed system-wide.
+It took about 8 minutes on that Mac. No password is needed, and nothing is installed system-wide. You can run it again after an update or a failure. Other Macs are untested, so please open an issue if a step fails.
 
 ## How well it works
 
@@ -40,11 +37,13 @@ Measured on a 24 GB Mac (M5 Pro) with **made-up documents**. Your results will d
 | Practice questions answered correctly | 90% to 93% on three sets, 93 questions in total |
 | Questions that the documents cannot answer | All 20 refused instead of guessed |
 | Spreadsheet questions compared with exact results | 33 of 34 right |
-| Time to the first word, median | 1.6 to 2.4 seconds. Complex questions can take over 5 seconds. |
+| Time to the first word | 1.7 seconds typically, 95% within 2.9 seconds. The slowest of the 93 took 4.3 seconds. |
+| With 10,000 text files | 50 of 50 lookups right. First word in 3.4 seconds typically, 95% within 3.5 seconds. |
+| Importing those 10,000 short text files | 12 minutes |
 | Reading digital PDFs | About 95 pages per minute |
 | Reading scans | About 44 pages per minute |
 
-The practice questions were also used during development, so new questions may do worse. Details are in the [latest report](docs/phase-4-report.md).
+The practice questions were also used during development, so new questions may do worse. Details are in the [final report](docs/phase-6-report.md).
 
 ## Use the app
 
@@ -78,11 +77,44 @@ This starts LocalRag if needed and opens it in your browser, signed in. The addr
 ./rag report                         # failures and processing times
 ./rag reindex                        # rebuilds the search index without reading the files again
 ./rag reread                         # reads the stored files again, after the parser was improved
+./rag backup                         # saves the library in one encrypted file
+./rag restore <file>                 # brings a backup back
+./rag key                            # shows the key that programs need for the API
 ./rag status                         # shows which services are running
 ./rag stop                           # stops everything and frees the memory
 ```
 
 An import continues in the background if you close the Terminal window. "Check this answer" below an answer means an automatic check found a missing citation, or a number or quote that is not in the cited source.
+
+## Back up and restore
+
+```bash
+./rag backup                          # asks for a password, saves to ~/LocalRag backups
+./rag backup /Volumes/Disk/           # or to another disk
+./rag backup --check <file>           # tests an existing backup
+./rag restore <file>
+```
+
+A backup holds the documents, conversations, settings of each collection, and your question sets. It is encrypted, and it is read back and checked before the command says it is done. The app can stay open.
+
+- **Keep the password safe.** Without it, nobody can open the backup, and it cannot be reset.
+- **Keep a copy on another disk.** A backup on the same Mac is lost with it.
+- **Deleted documents stay in older backups.** Delete those files too if a document must be gone everywhere.
+- **Restoring replaces the library.** The old one is kept in a folder next to it, which the command names. Nothing changes if the backup is damaged or the password is wrong.
+- **Your own folders are not changed.** If files are missing from a followed folder, following is switched off for it, because it would remove the restored documents again.
+- After restoring, the search index is rebuilt in the background. Until then, answers can miss documents.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| A service is not running | `./rag start` starts only what is missing. Settings in the app shows each service. |
+| A model is missing | `./scripts/install-tools.sh` downloads only what is missing |
+| Documents wait for disk space or memory | Imports pause below 2 GB of free disk space or when macOS is very short of memory. They continue by themselves. |
+| The Keychain cannot be used | Unlock it in Keychain Access. On a Mac without one, start with `Rag__KeyStore=file`. |
+| Anything else | `./rag report` lists failures with reasons. Logs are in the library's `logs` folder and contain no document text. |
+
+**Timings for other tools:** set `Rag__OtlpEndpoint=http://127.0.0.1:4318` before `./rag start` to send step times and failure counts to an OpenTelemetry collector on this Mac. Other addresses are refused.
 
 ## Measure quality on your own documents
 
@@ -98,7 +130,7 @@ Aim for at least 50 approved questions. Drafts can be vague or wrong, so check e
 
 ## Tools and why they were chosen
 
-Everything runs on your Mac and is free to use. Versions are fixed, and downloads are verified with a checksum or a lock file. The exception is Docling's layout and table models, which Docling downloads itself. "Measured" means it was compared on this project's made-up test documents. Licenses and sources are in [dependencies](docs/dependencies.md).
+Everything runs on your Mac and is free to use. Versions are fixed, and downloads are verified with a checksum or a lock file. "Measured" means it was compared on this project's made-up test documents. Licenses and sources are in [dependencies](docs/dependencies.md).
 
 How a document becomes an answer:
 
@@ -139,6 +171,7 @@ How a document becomes an answer:
 | **Microsoft.Extensions.AI** with the OpenAI client | Calls to the local models | A common interface, so a model or its server can be replaced in the settings. It only contacts local services. |
 | **Qdrant.Client** | Calls to Qdrant | The official client. |
 | **NJsonSchema** | Checking parser results | A harmful document could take over the parser, so its output is validated before use. |
+| **OpenTelemetry** | Optional step times for a collector on this Mac | The usual standard, so any monitoring tool can read them. Off unless you set an address. |
 | **DuckDB.NET** | Calls to DuckDB | Includes DuckDB itself, so there is nothing more to install. |
 | **System.CommandLine** | The `./rag` commands | Microsoft's own library for options and help texts. |
 | **Microsoft.AspNetCore.OpenApi** | Description of the API | Lets other programs on the Mac discover and use it. |
@@ -163,10 +196,12 @@ Word search (BM25), splitting into passages, citation checks, and reading plain 
 |---|---|---|
 | **Colima**, **Lima**, and the **Docker CLI** | The virtual machine and container that the parser runs in | Documents can carry attacks. The parser has no network, a read-only disk, and a memory limit. Colima needs no paid license or password, and stops when idle to free about 4 GB. |
 | **macOS sandbox** (`sandbox-exec`) | Blocking network traffic of every service | Already part of macOS. Even a faulty component cannot send data to another computer. |
+| **macOS Keychain** | The keys between the services | Already part of macOS, and encrypted on disk. |
 | **uv** | Pinning Python and its packages | Installs exactly the versions in the lock file. |
 | **xUnit** and **ASP.NET Core's test host** | Automated .NET tests | They run the real application without a browser. |
 | **Testcontainers** | Tests of the search index | Uses a real, temporary Qdrant instead of an imitation. |
 | **pytest** | Parser tests | The usual choice for Python. |
+| **pip-audit** | Finding known vulnerabilities in the parser's packages | From the Python Packaging Authority. `dotnet` has the same check built in. |
 
 ### Not used, and why
 
@@ -183,12 +218,14 @@ Word search (BM25), splitting into passages, citation checks, and reading plain 
 | Location | Contents |
 |---|---|
 | `~/LocalRag` | Files you add in the app, one folder per collection |
-| `~/Library/Application Support/LocalRag` | Your library with its own copy of every document, conversations, models, tools, logs, and keys |
+| `~/Library/Application Support/LocalRag` | Your library with its own copy of every document, conversations, models, tools, and logs |
+| `~/LocalRag backups` | Encrypted backups, unless you choose another place |
+| macOS Keychain | Three keys named "LocalRag … key" |
 | `~/.localrag` | The parser's virtual machine |
 
-To remove everything, run `./rag stop` and delete the last two folders. Delete `~/LocalRag` only if you no longer need the files in it.
+To remove everything, run `./rag stop`, then delete `~/Library/Application Support/LocalRag`, `~/.localrag`, and the three keys in Keychain Access. Delete `~/LocalRag` and the backups only if you no longer need them.
 
-**Backups:** Time Machine may copy the library. To exclude it: `tmutil addexclusion ~/Library/"Application Support"/LocalRag`.
+**Time Machine** may copy the library, including documents you delete later. The setup asks whether to leave it out. To change that: `tmutil addexclusion` or `tmutil removeexclusion`, followed by `~/Library/"Application Support"/LocalRag`.
 
 ## Limitations
 
@@ -196,7 +233,8 @@ To remove everything, run `./rag stop` and delete the last two folders. Delete `
 - Questions that ask for every item in a long list can get incomplete answers.
 - Old Office files, audio, HEIC photos, and attachments of emails are not read.
 - It is made for one person on one Mac. It cannot be opened to a network.
-- Backup and restore are not built in. The keys are files that only your account can read, not yet in the macOS Keychain.
+- The test with 10,000 files used short, similar text files. Large PDFs were not tested at that scale, and reading 10,000 of them can take days.
+- Other programs that run under your account could read the library and its keys. Keep FileVault on, because the library relies on it.
 
 ## Develop
 
@@ -205,10 +243,13 @@ Run these after the setup. The ports, end-to-end, and calculation checks need Lo
 | Command | Checks |
 |---|---|
 | `./scripts/test.sh` | All automated tests |
+| `./scripts/check-vulnerabilities.sh` | Every package against public lists of known vulnerabilities. Needs the internet. |
 | `./scripts/check-ports.sh` | Services refuse requests without the key, and nothing is open to other computers |
 | `./scripts/check-parser.sh` | Parser results are the same as the saved ones |
 | `./scripts/check-end-to-end.sh` | The running app with its real models, including hidden instructions, deletion, and network access. First create the sample files (below). |
 | `python3 tests/check-calculations.py` | Answers about made-up spreadsheets, compared with exact results |
+
+`./scripts/test.sh` needs no models. The same tests and the vulnerability check are set up to run on GitHub after each push.
 
 To create the sample files:
 
@@ -217,7 +258,7 @@ source scripts/env.sh
 uv run --no-project --python 3.13 --with reportlab --with python-pptx --with openpyxl --with pillow tests/samples/generate_formats.py tests/samples/out
 ```
 
-Background: [design](docs/phase-0-design.md), results of [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md), [Phase 3](docs/phase-3-report.md), [Phase 4](docs/phase-4-report.md), and [Phase 5](docs/phase-5-report.md), and [dependencies](docs/dependencies.md).
+Background: [design](docs/phase-0-design.md), results of [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md), [Phase 3](docs/phase-3-report.md), [Phase 4](docs/phase-4-report.md), [Phase 5](docs/phase-5-report.md), and [Phase 6](docs/phase-6-report.md), the [security review](docs/security-review.md), and [dependencies](docs/dependencies.md).
 
 ## License
 

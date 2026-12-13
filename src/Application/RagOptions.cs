@@ -14,6 +14,9 @@ public sealed class RagOptions
     /// <summary>The web interface and API. Always on 127.0.0.1.</summary>
     [Range(1024, 65535)] public int WebPort { get; set; } = 5210;
 
+    /// <summary>A collector for times and counts, such as http://127.0.0.1:4318. Only an address on this Mac is accepted. Empty for none.</summary>
+    [RegularExpression(@"^(http://127\.0\.0\.1:\d{1,5})?$", ErrorMessage = "OtlpEndpoint must look like http://127.0.0.1:4318.")] public string OtlpEndpoint { get; set; } = "";
+
     [Required] public string ChatModel { get; set; } = "chat";
     [Required] public string EmbeddingModel { get; set; } = "embed";
     /// <summary>Identifies the embedding model in the index. Changing it requires a new index.</summary>
@@ -35,7 +38,9 @@ public sealed class RagOptions
     /// <summary>After the first few passages, those that the reranker finds less relevant than this are left out.</summary>
     [Range(0.0, 1.0)] public double MinRelevance { get; set; } = 0.001;
     [Range(1, 50)] public int SurePassages { get; set; } = 3;
+    /// <summary>The most text for one answer. Text past the usual amount below is only used if it covers another part of the question.</summary>
     [Range(100, 100_000)] public int ContextTokens { get; set; } = 4000;
+    [Range(100, 100_000)] public int UsualContextTokens { get; set; } = 1800;
     [Range(50, 100_000)] public int MaxSectionTokens { get; set; } = 1000;
     /// <summary>Below this similarity the question is refused without asking the model. Calibrated in Phase 2.</summary>
     [Range(-1.0, 1.0)] public double MinScore { get; set; } = 0.35;
@@ -67,10 +72,9 @@ public sealed class RagOptions
     public string JobsPath => Path.Combine(Home, "jobs");
     /// <summary>New collections get a folder in here. Kept out of Documents, where macOS would ask for permission first.</summary>
     [Required] public string DocumentsPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "LocalRag");
-    /// <summary>Lets programs use the API, and "rag open" sign in.</summary>
-    public string ApiKeyPath => Path.Combine(Home, "secrets/api.key");
+    /// <summary>Where the keys are: in the macOS Keychain, or in files in the library.</summary>
+    [AllowedValues("keychain", "file")] public string KeyStore { get; set; } = "keychain";
     public string CookieKeysPath => Path.Combine(Home, "secrets/cookies");
-    public string ServiceKeyPath => Path.Combine(Home, "secrets/services.key");
 }
 
 public sealed record EmbedderProfile(string Name, int Port, string QueryPrefix);

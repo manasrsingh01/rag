@@ -66,7 +66,7 @@ reread.SetAction((r, ct) => RunAsync(async () =>
     return 0;
 }));
 
-foreach (var command in new[] { reread, ingest, ask, tag, watch, delete, report, reindex, EvalCommands.Create(services, RunAsync) }) root.Subcommands.Add(command);
+foreach (var command in new[] { reread, ingest, ask, tag, watch, delete, report, reindex, EvalCommands.Create(services, RunAsync) }.Concat(BackupCommands.Create(services, RunAsync))) root.Subcommands.Add(command);
 return await root.Parse(args).InvokeAsync();
 
 static async Task<int> RunAsync(Func<Task<int>> action)
@@ -76,7 +76,7 @@ static async Task<int> RunAsync(Func<Task<int>> action)
     catch (RagException e) { Console.Error.WriteLine($"Error: {ErrorText.Explain(e.Code)}"); return 1; }
     catch (Exception e) when (e is HttpRequestException or Grpc.Core.RpcException or System.ClientModel.ClientResultException or AggregateException)
     {
-        Console.Error.WriteLine($"Error: a local service did not respond ({e.GetType().Name}). Run './rag status'.");
+        Console.Error.WriteLine($"Error: {(SafeError.IsOutage(e) ? "a local service is not running. Run './rag start', which starts only what is missing" : $"a local service did not respond ({e.GetType().Name}). Run './rag status'")}.");
         return 1;
     }
 }
@@ -97,7 +97,7 @@ async Task<int> IngestAsync(string path, string name, bool retryFailed, Cancella
     var paths = results.Select(r => r.Path).ToHashSet();
     await WaitAsync(db, ct);
     var failures = await Failures(db).ToListAsync(ct);
-    foreach (var failure in failures.Where(f => paths.Contains(f.Path))) Console.WriteLine($"failed  {failure.Path}: {ErrorText.Explain(failure.Code)}");
+    ShowFailures([.. failures.Where(f => paths.Contains(f.Path))]);
     return failures.Any(f => paths.Contains(f.Path)) ? 2 : 0;
 }
 
@@ -188,8 +188,32 @@ async Task<int> ReportAsync(CancellationToken ct)
     foreach (var state in await db.Jobs.GroupBy(j => j.State).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct)) Console.WriteLine($"Jobs {state.Key,-17}{state.Count}");
     foreach (var stage in await db.JobEvents.Where(e => e.Code == "completed").GroupBy(e => e.Stage).Select(g => new { g.Key, Total = g.Sum(e => e.DurationMs), Max = g.Max(e => e.DurationMs) }).ToListAsync(ct))
         Console.WriteLine($"Time in {stage.Key,-14}{stage.Total / 1000.0:F1} s total, {stage.Max / 1000.0:F1} s longest");
-    foreach (var failure in await Failures(db).ToListAsync(ct)) Console.WriteLine($"failed  {failure.Path}: {ErrorText.Explain(failure.Code)}");
+    var since = Clock.Now - (long)TimeSpan.FromDays(30).TotalMilliseconds;
+    var answers = await db.Messages.Where(m => m.State == MessageState.Done && m.CreatedAt > since && m.FirstTokenMs != null).Select(m => new { m.RetrievalMs, First = m.FirstTokenMs!.Value, m.TotalMs }).ToListAsync(ct);
+    if (answers.Count > 0)
+    {
+        Console.WriteLine($"Answers, 30 days      {answers.Count}");
+        Console.WriteLine($"  sources found       {Typical(answers.Select(a => a.RetrievalMs))}");
+        Console.WriteLine($"  first word          {Typical(answers.Select(a => a.First))}");
+        Console.WriteLine($"  finished            {Typical(answers.Select(a => a.TotalMs))}");
+    }
+    ShowFailures(await Failures(db).ToListAsync(ct));
     return 0;
+}
+
+static string Typical(IEnumerable<long> milliseconds)
+{
+    var sorted = milliseconds.Order().ToList();
+    return $"{sorted[sorted.Count / 2] / 1000.0:F1} s typical, 95% within {sorted[(int)Math.Ceiling(sorted.Count * 0.95) - 1] / 1000.0:F1} s";
+}
+
+static void ShowFailures(List<Failure> failures)
+{
+    const int shown = 20;
+    foreach (var failure in failures.Take(shown)) Console.WriteLine($"failed  {Safe(failure.Path)}: {ErrorText.Explain(failure.Code)}");
+    if (failures.Count <= shown) return;
+    Console.WriteLine($"... and {failures.Count - shown} more. By reason:");
+    foreach (var group in failures.GroupBy(f => f.Code).OrderByDescending(g => g.Count())) Console.WriteLine($"{group.Count(),8}  {ErrorText.Explain(group.Key)}");
 }
 
 static IQueryable<Failure> Failures(RagDbContext db) =>

@@ -61,7 +61,7 @@ public sealed class LibraryQueries(IDbContextFactory<RagDbContext> factory)
             var document = id is { } key ? documents.GetValueOrDefault(key) : null;
             var job = id is { } k ? jobs.GetValueOrDefault(k) : null;
             var state = r.Failed ? DocumentStatus.Failed : r.Source.PendingDocumentId is null ? DocumentStatus.Ready : DocumentStatus.Working;
-            var step = state != DocumentStatus.Working ? null : job is not { State: JobState.Running } ? "Waiting" : job.Stage switch { JobStage.Parse => "Reading", JobStage.Chunk => "Splitting", _ => "Indexing" };
+            var step = state != DocumentStatus.Working ? null : job is not { State: JobState.Running } ? job?.ErrorCode switch { "disk_full" => "Waiting for disk space", "service_unavailable" => "Waiting for a service", _ => "Waiting" } : job.Stage switch { JobStage.Parse => "Reading", JobStage.Chunk => "Splitting", _ => "Indexing" };
             return new DocumentInfo(r.Source.Id, r.Source.DocumentId, Path.GetFileName(r.Source.Path), r.Source.Path, document?.MediaType ?? "", document?.SizeBytes ?? 0, state,
                 r.Source is { DocumentId: not null, PendingDocumentId: not null }, step, state == DocumentStatus.Failed ? ErrorText.Explain(job?.ErrorCode ?? "unknown") : null)
             {

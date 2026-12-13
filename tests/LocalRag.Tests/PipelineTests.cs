@@ -13,14 +13,21 @@ namespace LocalRag.Tests;
 
 public sealed class QdrantFixture : IAsyncLifetime
 {
-    private readonly QdrantContainer _container = new QdrantBuilder("qdrant/qdrant:v1.20.3").Build();
+    /// <summary>Where there is no Docker, such as on GitHub's Macs, the tests use a Qdrant that is already running and empty.</summary>
+    private static readonly string? Running = Environment.GetEnvironmentVariable("LOCALRAG_TEST_QDRANT");
+    private readonly QdrantContainer? _container = Running is null ? new QdrantBuilder("qdrant/qdrant:v1.20.3").Build() : null;
     public QdrantClient Client { get; private set; } = null!;
     public async ValueTask InitializeAsync()
     {
-        await _container.StartAsync();
-        Client = new QdrantClient(new Uri(_container.GetGrpcConnectionString()));
+        if (_container is not null) await _container.StartAsync();
+        Client = new QdrantClient(new Uri(Running ?? _container!.GetGrpcConnectionString()));
     }
-    public ValueTask DisposeAsync() => _container.DisposeAsync();
+    public ValueTask DisposeAsync() => _container?.DisposeAsync() ?? ValueTask.CompletedTask;
+}
+
+internal sealed class Factory(string path) : IDbContextFactory<RagDbContext>
+{
+    public RagDbContext CreateDbContext() { var b = new DbContextOptionsBuilder<RagDbContext>(); ServiceRegistration.Configure(b, path); return new RagDbContext(b.Options); }
 }
 
 /// <summary>Real SQLite and Qdrant, with a fake parser and fake models.</summary>
@@ -54,7 +61,7 @@ public sealed class PipelineTests(QdrantFixture qdrant) : IClassFixture<QdrantFi
         _parser.Root = _files.PathOf;
         _vectors = new QdrantIndex(qdrant.Client);
         _library = new LibraryService(_factory, _files, _vectors, options);
-        _processor = new JobProcessor(_factory, _files, _parser, new WordCounter(), _embedder, _vectors, _library, options, NullLogger<JobProcessor>.Instance);
+        _processor = new JobProcessor(_factory, _files, _parser, new WordCounter(), _embedder, _vectors, _library, options, NullLogger<JobProcessor>.Instance, _machine);
         _ask = new AskService(_factory, _library, _embedder, _vectors, new FakeReranker(), new WordCounter(), null!, options);
     }
     public ValueTask DisposeAsync() { Directory.Delete(_home, true); return ValueTask.CompletedTask; }
@@ -169,6 +176,47 @@ public sealed class PipelineTests(QdrantFixture qdrant) : IClassFixture<QdrantFi
         Assert.Equal("failed_before", await Import(Path.Combine(_home, "originals/bad.md")));
         Assert.Equal("queued", await Import(Path.Combine(_home, "originals/bad.md"), retry: true));
     }
+
+    [Fact]
+    public async Task An_outage_uses_up_no_attempts()
+    {
+        await Import(Write("a.md", "alpha facts")); await Import(Write("b.md", "beta facts"));
+        _embedder.Error = new HttpRequestException(HttpRequestError.ConnectionError, "refused");
+        for (var i = 0; i < 6; i++) Assert.Equal("service_unavailable", (await Assert.ThrowsAsync<RagException>(() => _processor.RunNextAsync(Ct))).Code);
+        await using var db = _factory.CreateDbContext();
+        Assert.All(await db.Jobs.AsNoTracking().ToListAsync(Ct), j => Assert.Equal((JobState.Pending, 0), (j.State, j.Attempts)));
+        _embedder.Error = null;
+        await Drain();
+        Assert.All(await db.Jobs.AsNoTracking().ToListAsync(Ct), j => Assert.Equal((JobState.Succeeded, null), (j.State, j.ErrorCode)));
+        Assert.Equal(2, await Vectors());
+    }
+
+    [Theory]
+    [InlineData("disk_full")]
+    [InlineData("memory_low")]
+    public async Task Imports_wait_while_the_Mac_is_short_of_space_or_memory(string shortage)
+    {
+        await Import(Write("a.md", "alpha facts"));
+        _machine.Problem = shortage;
+        Assert.Equal(shortage, (await Assert.ThrowsAsync<RagException>(() => _processor.RunNextAsync(Ct))).Code);
+        _machine.Problem = null;
+        await Drain();
+        Assert.Single(await Search("alpha facts"));
+    }
+
+    [Fact]
+    public void Outages_and_a_full_disk_are_recognised()
+    {
+        Assert.True(SafeError.IsOutage(new AggregateException(new InvalidOperationException("x", new System.Net.Sockets.SocketException(61)))));
+        Assert.True(SafeError.IsOutage(new Grpc.Core.RpcException(new Grpc.Core.Status(Grpc.Core.StatusCode.Unavailable, ""))));
+        Assert.False(SafeError.IsOutage(new Grpc.Core.RpcException(new Grpc.Core.Status(Grpc.Core.StatusCode.InvalidArgument, ""))));
+        Assert.False(SafeError.IsOutage(new HttpRequestException("bad", null, System.Net.HttpStatusCode.BadRequest)));
+        Assert.Equal("disk_full", SafeError.Describe(new IOException("No space left on device : '/secret/name'", 28)));
+        Assert.InRange(Machine.MemoryPressure(), 1, 4);
+    }
+
+    private readonly FakeMachine _machine = new();
+    private sealed class FakeMachine : IMachine { public string? Problem; public string? Shortage() => Problem; }
 
     [Fact]
     public async Task Rebuilds_vectors_that_were_lost()
@@ -400,10 +448,6 @@ public sealed class PipelineTests(QdrantFixture qdrant) : IClassFixture<QdrantFi
 
     private async Task MakeJobsDue() { await using var db = _factory.CreateDbContext(); await db.Jobs.ExecuteUpdateAsync(s => s.SetProperty(j => j.NotBefore, 0), Ct); }
 
-    private sealed class Factory(string path) : IDbContextFactory<RagDbContext>
-    {
-        public RagDbContext CreateDbContext() { var b = new DbContextOptionsBuilder<RagDbContext>(); ServiceRegistration.Configure(b, path); return new RagDbContext(b.Options); }
-    }
     private sealed class FakeParser : IDocumentParser
     {
         public int Calls;
@@ -432,8 +476,10 @@ public sealed class PipelineTests(QdrantFixture qdrant) : IClassFixture<QdrantFi
     private sealed class FakeEmbedder : IEmbeddingGenerator<string, Embedding<float>>
     {
         public int? FailAfterCalls;
+        public Exception? Error;
         public Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(IEnumerable<string> values, EmbeddingGenerationOptions? options = null, CancellationToken ct = default)
         {
+            if (Error is not null) throw Error;
             if (FailAfterCalls is { } left && (FailAfterCalls = left - 1) < 0) throw new HttpRequestException("model server stopped");
             return Task.FromResult(new GeneratedEmbeddings<Embedding<float>>(values.Select(v =>
             {

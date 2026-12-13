@@ -11,15 +11,17 @@ namespace LocalRag.Application;
 /// <summary>Moves one document at a time through parse, chunk, index, and activate. Every stage can be repeated safely.</summary>
 public sealed class JobProcessor(IDbContextFactory<RagDbContext> factory, FileStore files, IDocumentParser parser, ITokenCounter tokens,
     IEmbeddingGenerator<string, Embedding<float>> embedder, IVectorIndex vectors, LibraryService library,
-    IOptions<RagOptions> options, ILogger<JobProcessor> log)
+    IOptions<RagOptions> options, ILogger<JobProcessor> log, IMachine? machine = null)
 {
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
     private readonly RagOptions _options = options.Value;
 
     /// <summary>When no document is waiting, continues an index rebuild if there is one.</summary>
     /// <returns>False when there is nothing to do.</returns>
+    /// <exception cref="RagException">Work has to wait, because a service is down or the Mac is short of disk space or memory. No attempt was used up.</exception>
     public async Task<bool> RunNextAsync(CancellationToken ct)
     {
+        if (machine?.Shortage() is { } shortage) throw new RagException(shortage);
         var job = await ClaimAsync(ct);
         if (job is null) return await library.AdvanceRebuildAsync(ct);
 
@@ -39,6 +41,7 @@ public sealed class JobProcessor(IDbContextFactory<RagDbContext> factory, FileSt
                     _ => await ActivateAsync(job, ct),
                 };
                 job.Stage = stage + 1;
+                Telemetry.Import(stage.ToString().ToLowerInvariant(), watch.ElapsedMilliseconds);
                 await SaveProgressAsync(job, stage, "completed", watch.ElapsedMilliseconds, count, ct);
             }
             log.LogInformation("Job {Job} succeeded", job.Id);
@@ -50,6 +53,13 @@ public sealed class JobProcessor(IDbContextFactory<RagDbContext> factory, FileSt
             var known = error as RagException;
             var code = SafeError.Describe(error);
             if (code == "document_deleted") return true;
+            Telemetry.Failed("import", code);
+            if (code == "disk_full" || SafeError.IsOutage(error))
+            {
+                code = code == "disk_full" ? code : "service_unavailable";
+                await PostponeAsync(job, code, ct);
+                throw new RagException(code);
+            }
             await FailAsync(job, code, known?.Retry ?? true, ct);
         }
         finally
@@ -233,10 +243,18 @@ public sealed class JobProcessor(IDbContextFactory<RagDbContext> factory, FileSt
         await using var db = await factory.CreateDbContextAsync(ct);
         var state = job.Stage == JobStage.Done ? JobState.Succeeded : JobState.Running;
         var updated = await db.Jobs.Where(j => j.Id == job.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Stage, job.Stage)
-            .SetProperty(j => j.State, state).SetProperty(j => j.UpdatedAt, Clock.Now), ct);
+            .SetProperty(j => j.State, state).SetProperty(j => j.ErrorCode, (string?)null).SetProperty(j => j.UpdatedAt, Clock.Now), ct);
         if (updated == 0) throw new RagException("document_deleted");
         db.Add(new JobEvent { JobId = job.Id, Stage = stage, Code = code, DurationMs = duration, Count = count });
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Puts a job back as if it had not been tried. Otherwise a short outage would use up the attempts of every waiting document.</summary>
+    private async Task PostponeAsync(Job job, string code, CancellationToken ct)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await db.Jobs.Where(j => j.Id == job.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.State, JobState.Pending).SetProperty(j => j.Attempts, j => j.Attempts - 1)
+            .SetProperty(j => j.ErrorCode, code).SetProperty(j => j.UpdatedAt, Clock.Now), ct);
     }
 
     private async Task FailAsync(Job job, string code, bool retry, CancellationToken ct)

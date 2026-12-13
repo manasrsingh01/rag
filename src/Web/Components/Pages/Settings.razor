@@ -14,9 +14,9 @@
     <section class="card">
         <h2>Is everything running?</h2>
         <ul class="services">
-            @foreach (var s in _services) { <li><span class="dot @(s.Running ? "ok" : "bad")"></span><div><strong>@s.Name</strong><span>@s.Purpose</span></div><span>@(s.Running ? "Running" : "Not running")</span></li> }
+            @foreach (var s in _services) { <li><span class="dot @(s.Running ? "ok" : "bad")"></span><div><strong>@s.Name</strong><span>@s.Purpose</span></div><span>@(s.Detail ?? (s.Running ? "Running" : "Not running"))</span></li> }
         </ul>
-        @if (_services.Any(s => !s.Running)) { <p class="note error"><Icon Name="warn" />Run <code>./rag start</code> in the project folder.</p> }
+        @if (_services.Any(s => s is { Running: false, Detail: null })) { <p class="note error"><Icon Name="warn" />Run <code>./rag start</code> in the project folder.</p> }
     </section>
 
     <section class="card">
@@ -32,11 +32,12 @@
         <dl><dt>Library</dt><dd>@Chat.Short(Options.Value.Home)</dd><dt>New collections</dt><dd>@Chat.Short(Options.Value.DocumentsPath)</dd></dl>
         <p class="hint">The library holds private copies, so search keeps working when an original is moved. Time Machine backups can keep deleted items until those backups expire.</p>
         <ConfirmButton Class="danger-text" Title="Delete all conversations" Question="Delete every conversation? This cannot be undone." OnConfirm="ClearAsync">Delete all conversations</ConfirmButton>
+        <form method="post" action="/sign-out" data-enhance="false"><button type="submit" title="Ends the session in every browser. Sign in again with ./rag open">Sign out of every browser</button></form>
     </section>
 
     <section class="card">
         <h2>Models and limits</h2>
-        <dl><dt>Embedding model</dt><dd>@Options.Value.EmbedderVersion</dd><dt>Reranking model</dt><dd>@(Options.Value.Reranker.Length == 0 ? "off" : Options.Value.Reranker)</dd><dt>Passages per answer</dt><dd>up to @Options.Value.MaxPassages, or @Options.Value.ContextTokens tokens</dd><dt>Passage size</dt><dd>@Options.Value.ChunkTokens tokens</dd></dl>
+        <dl><dt>Embedding model</dt><dd>@Options.Value.EmbedderVersion</dd><dt>Reranking model</dt><dd>@(Options.Value.Reranker.Length == 0 ? "off" : Options.Value.Reranker)</dd><dt>Passages per answer</dt><dd>up to @Options.Value.MaxPassages, usually @Options.Value.UsualContextTokens tokens or less</dd><dt>Passage size</dt><dd>@Options.Value.ChunkTokens tokens</dd></dl>
         <p class="hint">These were chosen by measurement. Change them in <code>appsettings.json</code> in the library's app folder. <a href="/openapi/v1.json" target="_blank" rel="noopener">API description</a></p>
     </section>
 

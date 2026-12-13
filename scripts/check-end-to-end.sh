@@ -3,7 +3,7 @@
 # Covers every file type, calculations, prompt injection, folder following, deletion, and network access. Takes a few minutes.
 set -uo pipefail
 cd "$(dirname "$0")/.."; source scripts/env.sh
-KEY=$(cat "$RAG_HOME/secrets/api.key"); BASE=http://127.0.0.1:5210/api/v1; SAMPLES=tests/samples/out; DIR=$(mktemp -d /tmp/localrag-e2e.XXXXXX); DIR=/private$DIR; fail=0
+source scripts/keys.sh; KEY=$(read_key api); BASE=http://127.0.0.1:5210/api/v1; SAMPLES=tests/samples/out; DIR=$(mktemp -d /tmp/localrag-e2e.XXXXXX); DIR=/private$DIR; fail=0
 api() { curl -s -m 180 -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' "$@"; }
 say() { if [ "$1" = ok ]; then echo "ok    $2"; else echo "FAIL  $2"; fail=1; fi; }
 ask() { # question, filter as JSON. Prints the finished answer.

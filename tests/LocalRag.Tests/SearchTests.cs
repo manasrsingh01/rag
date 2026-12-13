@@ -72,4 +72,23 @@ public class SearchTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") });
     }
+
+    [Fact]
+    public void Long_passages_stop_at_the_usual_amount_unless_they_cover_another_part_of_the_question()
+    {
+        var options = new RagOptions { UsualContextTokens = 1500, ContextTokens = 2500, MaxSectionTokens = 1000 };
+        Assert.Equal(["A-100", "A-200"], Codes("What did A-100 cost?"));
+        Assert.Equal(["A-100", "A-200", "A-400"], Codes("Compare the cost of A-100 and A-400")); // A-300 adds nothing
+        Assert.Equal(["A-100", "A-200", "A-300"], Codes("Compare the cost of A-100, A-300, and A-400")); // the hard limit stays
+
+        // A short passage does not slip into the gap that a longer, better one left.
+        Assert.Equal(["A-100", "A-200"], AskService.SelectPassages([Hit("A-100"), Hit("A-200"), Hit("A-300"), Hit("B-500", 50)], options, "What did A-100 cost?").Select(p => p.Text[..5]));
+
+        List<string> Codes(string question) => [.. AskService.SelectPassages([.. new[] { "A-100", "A-200", "A-300", "A-400" }.Select(c => Hit(c))], options, question).Select(p => p.Text[..5])];
+        static RankedChunk Hit(string code, int tokens = 700)
+        {
+            var section = new Domain.Section { HeadingPath = "Report", Text = $"{code} cost 5 euros", TokenCount = tokens };
+            return new(new Domain.Chunk { Text = section.Text, TokenCount = tokens, SectionId = section.Id }, section, "Reports", "/r.md", 0.9f);
+        }
+    }
 }

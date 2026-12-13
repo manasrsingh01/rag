@@ -59,6 +59,7 @@ public sealed class CollectionFolders(IDbContextFactory<RagDbContext> factory, L
         if (!LibraryService.Types.ContainsKey(Path.GetExtension(parts[^1]))) throw new RagException("unsupported");
         var root = await GetAsync(collectionId, ct);
         Directory.CreateDirectory(root);
+        Disk.Require(root, 0);
         var folder = root;
         foreach (var part in parts[..^1])
         {

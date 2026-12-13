@@ -33,13 +33,13 @@ public sealed class WebTests : IAsyncLifetime
     {
         Directory.CreateDirectory(Path.Combine(_home, "library/secrets"));
         await File.WriteAllTextAsync(Path.Combine(_home, "library/secrets/api.key"), Key, Ct);
-        await File.WriteAllTextAsync(Path.Combine(_home, "library/secrets/services.key"), Key, Ct);
+        foreach (var name in new[] { "services", "cookies" }) await File.WriteAllTextAsync(Path.Combine(_home, $"library/secrets/{name}.key"), Key, Ct);
         var options = new DbContextOptionsBuilder<RagDbContext>();
         ServiceRegistration.Configure(options, Path.Combine(_home, "library/rag.db"));
         await using (var db = new RagDbContext(options.Options)) await db.Database.MigrateAsync(Ct);
         _app = new WebApplicationFactory<Api::Program>().WithWebHostBuilder(web =>
         {
-            web.UseSetting("Rag:Home", Path.Combine(_home, "library")).UseSetting("Rag:DocumentsPath", Documents).UseSetting("Rag:Reranker", "").UseSetting("Rag:Dimensions", "8").UseSetting("Rag:MaxFileBytes", "2000000");
+            web.UseSetting("Rag:Home", Path.Combine(_home, "library")).UseSetting("Rag:KeyStore", "file").UseSetting("Rag:DocumentsPath", Documents).UseSetting("Rag:Reranker", "").UseSetting("Rag:Dimensions", "8").UseSetting("Rag:MaxFileBytes", "2000000");
             web.ConfigureServices(s =>
             {
                 s.Replace(ServiceDescriptor.Singleton<IChatClient>(_chat));
@@ -108,6 +108,30 @@ public sealed class WebTests : IAsyncLifetime
         Assert.Equal("/signed-out", (await Client(key: false).GetAsync("/sign-in?code=guess", Ct)).Headers.Location?.OriginalString);
         // A signed-in browser cannot hand out codes for another one.
         Assert.NotEqual(HttpStatusCode.OK, (await browser.PostAsync("/api/v1/sign-in-codes", null, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Signing_out_ends_the_session_in_every_browser()
+    {
+        async Task<HttpClient> SignIn()
+        {
+            var code = (await (await Client().PostAsync("/api/v1/sign-in-codes", null, Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("code").GetString();
+            var browser = Client(key: false);
+            await browser.GetAsync($"/sign-in?code={code}", Ct);
+            Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/v1/collections", Ct)).StatusCode);
+            return browser;
+        }
+        var (first, second) = (await SignIn(), await SignIn());
+        async Task<HttpResponseMessage> SignOut(string site)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/sign-out") { Headers = { { "Origin", "null" }, { "Sec-Fetch-Site", site }, { "Sec-Fetch-Mode", "navigate" } } };
+            return await first.SendAsync(request, Ct);
+        }
+        Assert.Equal(HttpStatusCode.Forbidden, (await SignOut("cross-site")).StatusCode);
+        Assert.Equal("/signed-out", (await SignOut("same-origin")).Headers.Location?.OriginalString); // what a browser sends for our own form
+        foreach (var browser in new[] { first, second }) Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/v1/collections", Ct)).StatusCode);
+        await Task.Delay(1100, Ct); // sign-in times have no fractions of a second
+        await SignIn();
     }
 
     [Theory]

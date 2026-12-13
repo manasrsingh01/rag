@@ -11,12 +11,13 @@ public sealed class FileStore(IOptions<RagOptions> options)
     private readonly RagOptions _options = options.Value;
 
     public string PathOf(string sha) => Path.Combine(_options.FilesPath, sha[..2], sha);
-    private string ParsedPathOf(string sha) => PathOf(sha) + ".parsed.json";
+    public string ParsedPathOf(string sha) => PathOf(sha) + ".parsed.json";
 
     /// <summary>Copies while hashing, so the stored bytes are exactly the bytes that were hashed.</summary>
     public async Task<(string Sha, long Size)> ImportAsync(string source, CancellationToken ct)
     {
         Directory.CreateDirectory(_options.FilesPath);
+        Disk.Require(_options.FilesPath, new FileInfo(source).Length);
         var temporary = Path.Combine(_options.FilesPath, $"{Guid.NewGuid():N}.tmp");
         try
         {

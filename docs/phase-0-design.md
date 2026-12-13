@@ -172,7 +172,7 @@ jobs/<job-id>/result.json     written as result.tmp, then renamed
 | LLM09 Vector and Embedding Weaknesses | Search crosses access boundaries | Filters inside the search, Qdrant API key, no text in payloads |
 | LLM10 Improper Output Handling | An answer runs script or loads a remote image | Raw HTML disabled, sanitizer, strict content security policy, no external resources |
 
-Application controls follow OWASP ASVS 5.0, with Level 2 as the target:
+Application controls follow OWASP ASVS 5.0, with Level 2 as the target. The result is in the [security review](security-review.md):
 - Loopback binding only, with Host and Origin checks, CSRF protection, and no CORS.
 - A random access token is created at setup and stored in the macOS Keychain. This stops other accounts on the Mac from using the API.
 - File handling defends against path traversal, symlink escape, zip bombs, and XML external entities.

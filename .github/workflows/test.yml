@@ -1,0 +1,35 @@
+# Tests that need no models. Answer quality is measured on a Mac with ./rag eval run, because the models are too large for this.
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 5 * * 1" }] # weekly, to notice new vulnerabilities
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: { DOTNET_CLI_TELEMETRY_OPTOUT: 1, DOTNET_NOLOGO: 1 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: 0.13.13, enable-cache: false }
+      - name: Start Qdrant
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 5 -o qdrant.tgz https://github.com/qdrant/qdrant/releases/download/v1.20.3/qdrant-aarch64-apple-darwin.tar.gz
+          echo "aa68b0cfeb32a042b12af06de72f30c550e3407c851156693b0edd64b9db9729  qdrant.tgz" | shasum -a 256 -c -
+          tar -xzf qdrant.tgz
+          QDRANT__SERVICE__HOST=127.0.0.1 QDRANT__TELEMETRY_DISABLED=true nohup ./qdrant > qdrant.log 2>&1 &
+          curl -fs --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:6333/healthz
+      - name: .NET tests
+        run: |
+          dotnet restore tests/LocalRag.Tests --locked-mode
+          dotnet run --project tests/LocalRag.Tests
+        env: { LOCALRAG_TEST_QDRANT: "http://127.0.0.1:6334" }
+      - name: Parser tests
+        run: uv run -q --no-project --python 3.13 --exclude-newer 2026-12-05 --with pytest pytest -q -p no:cacheprovider -c parser/pyproject.toml parser/tests
+      - name: Known vulnerabilities
+        run: ./scripts/check-vulnerabilities.sh

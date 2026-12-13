@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 home = Path(os.environ.get("RAG_HOME", Path.home() / "Library/Application Support/LocalRag"))
-key = (home / "secrets/api.key").read_text().strip()
+key = subprocess.run([Path(__file__).parents[1] / "rag", "key"], capture_output=True, text=True, check=True).stdout.strip()
 base = "http://127.0.0.1:5210/api/v1"
 
 def call(path, body=None, method=None):
