@@ -43,6 +43,7 @@ public static class ErrorText
         "reranker_output_wrong" => "the reranking model gave an unusable result",
         "unknown_reranker" => "the reranker in the settings does not exist",
         "unknown_collection" => "there is no collection with that name",
+        "answer_empty" => "the answering model gave no answer; try again, and restart its server if this keeps happening",
         "app_running" => "LocalRag is running; stop it first with './rag stop'",
         "backup_damaged" => "the backup is damaged or incomplete",
         "backup_exists" => "there is already a file with that name",

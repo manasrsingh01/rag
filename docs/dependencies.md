@@ -26,8 +26,7 @@ Pinned in `scripts/install-tools.sh`, `Directory.Packages.props`, and `parser/uv
 
 | Item | Version | Use |
 |---|---|---|
-| Qwen3-Reranker-0.6B, Q8 | Listed under Models | Reorders search results. Always running. |
-| bge-reranker-v2-m3, Q8 | Listed under Models | Comparison only |
+| bge-reranker-v2-m3, Q8 | Listed under Models | Reorders search results. Always running. |
 | Microsoft.AspNetCore.OpenApi | 11.0.1 | Describes the REST API |
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.1 | Tests only |
 
@@ -111,18 +110,19 @@ Docling [supports](https://github.com/docling-project/docling/blob/main/docs/usa
 
 | Role | Model | File | License | Published | Source |
 |---|---|---|---|---|---|
-| **Answering, default** | Qwen3.5-9B, Q4_K_M | 5.68 GB | Apache-2.0 | 2026-02-28 | [unsloth GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF), [original](https://huggingface.co/Qwen/Qwen3.5-9B) |
+| **Answering** | Muse Glimmer 1.5 30B, Q4_K_XL | | | | Shared with other programs, not downloaded by LocalRag |
+| Answering, removed 2026-12-20 | Qwen3.5-9B, Q4_K_M | 5.68 GB | Apache-2.0 | 2026-02-28 | [unsloth GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF), [original](https://huggingface.co/Qwen/Qwen3.5-9B) |
 | Answering, alternative | Gemma 4 12B QAT, Q4_0 | 6.98 GB | Apache-2.0 | 2026-06-05 | [Google GGUF](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) |
 | Answering, lighter | Gemma 4 E4B QAT, Q4_0 | 5.15 GB | Apache-2.0 | 2026-05-01 | [Google GGUF](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf) |
 | **Embedding, Phase 1** | BGE-M3, Q8 | 0.63 GB | MIT | 2025-10-12 | [ggml-org GGUF](https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF) |
-| Embedding, candidate | Qwen3-Embedding-0.6B, Q8 | 0.64 GB | Apache-2.0 | 2025-06-05 | [Qwen GGUF](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) |
-| Embedding, only if memory allows | Qwen3-Embedding-4B, Q4_K_M | 2.50 GB | Apache-2.0 | 2025-06-05 | [Qwen GGUF](https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF) |
-| Reranking, candidate | bge-reranker-v2-m3, Q8 | 0.64 GB | Apache-2.0 | 2024-09-29 | [gpustack GGUF](https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF) |
-| Reranking, candidate | Qwen3-Reranker-0.6B, Q8 | 0.64 GB | Apache-2.0 | 2025-10-03 | [ggml-org GGUF](https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF) |
+| Embedding, compared and removed | Qwen3-Embedding-0.6B, Q8 | 0.64 GB | Apache-2.0 | 2025-06-05 | [Qwen GGUF](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) |
+| Embedding, compared and removed | Qwen3-Embedding-4B, Q4_K_M | 2.50 GB | Apache-2.0 | 2025-06-05 | [Qwen GGUF](https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF) |
+| **Reranking** | bge-reranker-v2-m3, Q8 | 0.64 GB | Apache-2.0 | 2024-09-29 | [gpustack GGUF](https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF) |
+| Reranking, removed 2026-12-20 | Qwen3-Reranker-0.6B, Q8 | 0.64 GB | Apache-2.0 | 2025-10-03 | [ggml-org GGUF](https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF) |
 
 - "Published" is when the GGUF repository was created.
-- Phase 1 downloads only the two Phase 1 models, about 6.3 GB. Phase 3 chose Qwen3-Reranker-0.6B.
-- SHA-256 of the default answering model: `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`. Checksums for the others are recorded at download, from the same source.
+- Phase 1 downloads only the two Phase 1 models, about 6.3 GB. Phase 3 chose Qwen3-Reranker-0.6B; bge-reranker-v2-m3 replaced it on 2026-12-20.
+- SHA-256 of the former answering model: `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`. Checksums for the others are recorded at download, from the same source.
 - Qwen's newest open releases that I found, such as Qwen3.8-27B and Qwen4-35B-A3B, are too large for this memory budget.
 
 ## Considered and not used

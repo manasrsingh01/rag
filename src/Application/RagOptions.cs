@@ -6,7 +6,8 @@ public sealed class RagOptions
 {
     [Required] public string Home { get; set; } = Environment.GetEnvironmentVariable("RAG_HOME") is { Length: > 0 } home
         ? home : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/LocalRag");
-    [Range(1, 65535)] public int ChatPort { get; set; } = 8081;
+    /// <summary>The Glimmer server, which other programs on this Mac share.</summary>
+    [Range(1, 65535)] public int ChatPort { get; set; } = 8795;
     [Range(1, 65535)] public int EmbeddingPort { get; set; } = 8082;
     [Range(1, 65535)] public int QdrantGrpcPort { get; set; } = 6334;
     [Range(1, 65535)] public int QdrantHttpPort { get; set; } = 6333;
@@ -17,7 +18,7 @@ public sealed class RagOptions
     /// <summary>A collector for times and counts, such as http://127.0.0.1:4318. Only an address on this Mac is accepted. Empty for none.</summary>
     [RegularExpression(@"^(http://127\.0\.0\.1:\d{1,5})?$", ErrorMessage = "OtlpEndpoint must look like http://127.0.0.1:4318.")] public string OtlpEndpoint { get; set; } = "";
 
-    [Required] public string ChatModel { get; set; } = "chat";
+    [Required] public string ChatModel { get; set; } = "glimmer";
     [Required] public string EmbeddingModel { get; set; } = "embed";
     /// <summary>Identifies the embedding model in the index. Changing it requires a new index.</summary>
     [Required] public string EmbedderVersion { get; set; } = "bge-m3-q8_0@9eba04c5";
@@ -32,11 +33,11 @@ public sealed class RagOptions
     /// <summary>Combined hits that are kept, and reranked if a reranker is used.</summary>
     [Range(1, 200)] public int SearchLimit { get; set; } = 20;
     /// <summary>A name from <see cref="Rerankers"/>, or empty for none.</summary>
-    public string Reranker { get; set; } = "qwen3";
+    public string Reranker { get; set; } = "bge";
     /// <summary>Raised from 6 in Phase 3. Long passages reach the token limit below first.</summary>
     [Range(1, 50)] public int MaxPassages { get; set; } = 12;
     /// <summary>After the first few passages, those that the reranker finds less relevant than this are left out.</summary>
-    [Range(0.0, 1.0)] public double MinRelevance { get; set; } = 0.001;
+    [Range(0.0, 1.0)] public double MinRelevance { get; set; } = 0.0001; // set for bge-reranker-v2-m3: at 0.001 it lost evidence for one more question
     [Range(1, 50)] public int SurePassages { get; set; } = 3;
     /// <summary>The most text for one answer. Text past the usual amount below is only used if it covers another part of the question.</summary>
     [Range(100, 100_000)] public int ContextTokens { get; set; } = 4000;
@@ -45,6 +46,8 @@ public sealed class RagOptions
     /// <summary>Below this similarity the question is refused without asking the model. Calibrated in Phase 2.</summary>
     [Range(-1.0, 1.0)] public double MinScore { get; set; } = 0.35;
     [Range(16, 8192)] public int MaxAnswerTokens { get; set; } = 700;
+    /// <summary>Room for the answering model to think, added to the output limit of every call.</summary>
+    [Range(0, 32_000)] public int ThinkingTokens { get; set; } = 3000;
 
     [Range(1, 10)] public int MaxAttempts { get; set; } = 3;
     [Range(1, 20_000)] public int MaxPages { get; set; } = 5000;
@@ -53,15 +56,9 @@ public sealed class RagOptions
     [Range(1, long.MaxValue)] public long MaxParserOutputBytes { get; set; } = 500_000_000;
 
     /// <summary>Models that "rag eval embedders" compares. The query prefixes follow each model's documentation.</summary>
-    public List<EmbedderProfile> Embedders { get; set; } =
-    [
-        new("bge-m3", 8082, ""),
-        new("qwen3-0.6b", 8083, QwenQuery),
-        new("qwen3-4b", 8084, QwenQuery),
-    ];
+    public List<EmbedderProfile> Embedders { get; set; } = [new("bge-m3", 8082, "")];
     /// <summary>Models that "rag eval search" compares.</summary>
-    public List<RerankerProfile> Rerankers { get; set; } = [new("bge", 8085), new("qwen3", 8086)];
-    private const string QwenQuery = "Instruct: Given a question, retrieve passages from documents that answer it\nQuery: ";
+    public List<RerankerProfile> Rerankers { get; set; } = [new("bge", 8085)];
 
     /// <summary>When this differs from the active index, "rag reindex" builds a new one.</summary>
     public string IndexRecipe => $"{Chunker.Version}/{ChunkTokens}/{OverlapTokens}/{KeywordEncoder.Version}";

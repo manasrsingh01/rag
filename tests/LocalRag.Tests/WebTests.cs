@@ -419,6 +419,8 @@ public sealed class WebTests : IAsyncLifetime
         Assert.Contains("event: failed", events);
         Assert.DoesNotContain("secret detail", events);
         Assert.Contains("\"state\":\"Failed\"", await client.GetStringAsync($"/api/v1/conversations/{conversation}", Ct));
+        (_chat.Broken, _chat.Silent) = (false, true); // an empty answer is a failure too
+        Assert.Contains("gave no answer", (await Ask(client, id, "facts")).Item2);
     }
 
     [Fact]
@@ -507,7 +509,7 @@ public sealed class WebTests : IAsyncLifetime
     }
     private sealed class FakeChat : IChatClient
     {
-        public bool Endless, Broken;
+        public bool Endless, Broken, Silent;
         public List<string> Asked = [];
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)
         {
@@ -517,6 +519,7 @@ public sealed class WebTests : IAsyncLifetime
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken ct = default)
         {
             if (Broken) throw new HttpRequestException("secret detail");
+            if (Silent) yield break;
             if (!Endless) { yield return new(ChatRole.Assistant, "It needs 40 bar"); yield return new(ChatRole.Assistant, " [S1]."); yield break; }
             while (true) { yield return new(ChatRole.Assistant, "word "); await Task.Delay(5, ct); }
         }

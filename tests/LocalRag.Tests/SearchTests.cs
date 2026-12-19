@@ -55,7 +55,7 @@ public class SearchTests
     }
 
     [Theory]
-    [InlineData("""{"results":[{"index":1,"relevance_score":0.9},{"index":0,"relevance_score":0.1}]}""", true)]
+    [InlineData("""{"results":[{"index":1,"relevance_score":5.3},{"index":0,"relevance_score":-11}]}""", true)]
     [InlineData("""{"results":[{"index":1,"relevance_score":0.9}]}""", false)]
     [InlineData("""{"results":[{"index":1,"relevance_score":0.9},{"index":1,"relevance_score":0.1}]}""", false)]
     [InlineData("""{"results":[{"index":0,"relevance_score":0.9},{"index":7,"relevance_score":0.1}]}""", false)]
@@ -63,7 +63,7 @@ public class SearchTests
     {
         var reranker = new LlamaReranker(new HttpClient(new Canned(json)), new Uri("http://127.0.0.1:1/v1/rerank"));
         var call = reranker.ScoreAsync("q", ["a", "b"], TestContext.Current.CancellationToken);
-        if (valid) { var scores = await call; Assert.Equal([0.1f, 0.9f], scores); }
+        if (valid) { var scores = await call; Assert.Equal(0.0000167, scores[0], 6); Assert.Equal(0.995, scores[1], 3); }
         else await Assert.ThrowsAsync<RagException>(() => call);
     }
 

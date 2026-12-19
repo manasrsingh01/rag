@@ -109,7 +109,7 @@ A backup holds the documents, conversations, settings of each collection, and yo
 | What you see | What to do |
 |---|---|
 | A service is not running | `./rag start` starts only what is missing. Settings in the app shows each service. |
-| A model is missing | `./scripts/install-tools.sh` downloads only what is missing |
+| A model is missing | `./scripts/install-tools.sh` downloads only what is missing. Glimmer is not included: LocalRag uses the copy that is already on this Mac. |
 | Documents wait for disk space or memory | Imports pause below 2 GB of free disk space or when macOS is very short of memory. They continue by themselves. |
 | The Keychain cannot be used | Unlock it in Keychain Access. On a Mac without one, start with `Rag__KeyStore=file`. |
 | Anything else | `./rag report` lists failures with reasons. Logs are in the library's `logs` folder and contain no document text. |
@@ -123,7 +123,7 @@ A backup holds the documents, conversations, settings of each collection, and yo
 ./rag eval review             # approve, correct, or delete each one
 ./rag eval run --judge        # scores search and answers; without --judge, some answers are not graded
 ./rag eval search             # compares search methods and passage sizes
-./rag eval embedders          # compares embedding models; first run ./scripts/install-tools.sh --candidates
+./rag eval embedders          # compares embedding models listed in the settings
 ```
 
 Aim for at least 50 approved questions. Drafts can be vague or wrong, so check each one. The screen shows only totals and question numbers, which are safe to share. Questions and answers stay in the library's `eval` folder.
@@ -146,9 +146,9 @@ How a document becomes an answer:
 
 | Model | Used for | Why this one |
 |---|---|---|
-| **Qwen3.5-9B** (Q4_K_M, 5.7 GB) | Writing answers, completing follow-up questions, writing spreadsheet queries, checking statements | Fits in 24 GB beside other apps; the newer Qwen models found at the time were too large. Its "thinking" mode is off: measured, it delayed the first word from about 1 to 28 seconds with no clear gain. |
+| **Muse Glimmer 1.5 30B** (Q4) | Writing answers, completing follow-up questions, writing spreadsheet queries, checking statements | Already on this Mac for other programs, and only one model of its size fits in 24 GB. LocalRag uses the same server on port 8795, started by `~/.local/bin/glimmer-server` (or `GLIMMER_SERVER`). It always thinks first, so answers take longer, and it takes one request at a time. It asks for no key, so other programs on this Mac can use the model, but not read your questions. It replaced Qwen3.5-9B on 2026-12-20. |
 | **BGE-M3** (Q8, 0.6 GB) | Finding passages by meaning | Measured against two Qwen3 embedding models: neither was better, and both were slower. |
-| **Qwen3-Reranker-0.6B** (Q8, 0.6 GB) | Reordering the passages found, and leaving out irrelevant ones | Measured: with it, the model got all the evidence it needed more often than with BGE's reranker. |
+| **bge-reranker-v2-m3** (Q8, 0.6 GB) | Reordering the passages found, and leaving out irrelevant ones | Replaced Qwen3-Reranker-0.6B on 2026-12-20, when the Qwen models were removed. Measured in Phase 3: better on simple lookups, but the model got all the evidence it needed less often. |
 | **Docling layout and table models** | Finding headings, columns, and tables on a PDF page | Come with Docling and run without a network. |
 | **PP-OCRv6** (small, ONNX) | Reading text in scans and images | Small enough for the processor. The ONNX files hold only data, while the alternative format can run code when loaded. |
 
@@ -156,7 +156,7 @@ How a document becomes an answer:
 
 | Tool | Used for | Why this one |
 |---|---|---|
-| **llama.cpp** (build 13023) | Runs Qwen3.5, BGE-M3, and the reranker on the Mac's graphics chip | One program for answering, embedding, and reranking. Ollama's documentation showed no way to rerank. |
+| **llama.cpp** (build 13023) | Runs BGE-M3 and the reranker on the Mac's graphics chip | Glimmer runs on its own, newer build. One program for answering, embedding, and reranking. Ollama's documentation showed no way to rerank. |
 | **Qdrant** 1.20.3 | Search index | Searches by meaning and by words in one request, and applies collection, type, tag, and date limits inside the search. Runs directly on the Mac, so it needs no virtual machine. |
 | **SQLite** | Documents, passages, conversations, and the import queue | One file and no server. It is the master copy: the search index can always be rebuilt from it. |
 | **DuckDB** 1.5.6 | Totals, averages, and counts over spreadsheets | Language models add up unreliably and see only some rows. DuckDB calculates from every row, in memory, with no access to files or the network. |

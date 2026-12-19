@@ -31,21 +31,17 @@ wait_for() { # name, url
 }
 serve() { # name, port, model file, options...
   # One server per model. llama-server's combined mode starts inner servers that do not ask for the key.
+  # They run on the processor. On the graphics chip they leave too little memory for Glimmer, which then fails until it is restarted.
   local name=$1 port=$2 file=$3; shift 3
   [ -s "$RAG_HOME/models/$file" ] || { echo "The model $file is missing. Run ./scripts/install-tools.sh to download it again." >&2; exit 1; }
   LLAMA_API_KEY="$(read_key services)" launch "$name" "--port $port " "$RAG_HOME/models" "$RAG_TOOLS/llama/llama-server" --host 127.0.0.1 --port "$port" --offline --no-ui --no-slots \
-    --cors-origins localhost --log-verbosity 2 --parallel 1 --n-gpu-layers 99 --model "$file" "$@"
+    --cors-origins localhost --log-verbosity 2 --parallel 1 --device none --model "$file" "$@"
 }
-candidates() { # compares embedding models, which need two extra servers for a few minutes
-  serve qwen06 8083 Qwen3-Embedding-0.6B-Q8_0.gguf --embedding --pooling last --ctx-size 8192 --batch-size 8192 --ubatch-size 8192 --cache-ram 0
-  serve qwen4 8084 Qwen3-Embedding-4B-Q4_K_M.gguf --embedding --pooling last --ctx-size 8192 --batch-size 4096 --ubatch-size 4096 --cache-ram 0
-  trap 'quit qwen06 "--port 8083 "; quit qwen4 "--port 8084 "' EXIT
-  wait_for qwen06 http://127.0.0.1:8083/health && wait_for qwen4 http://127.0.0.1:8084/health && cli "$@"
-}
-rerankers() { # compares search methods, with one extra server for a few minutes
-  serve rerank2 8085 bge-reranker-v2-m3-Q8_0.gguf --reranking --ctx-size 4096 --batch-size 4096 --ubatch-size 4096 --cache-ram 0
-  trap 'quit rerank2 "--port 8085 "' EXIT
-  wait_for rerank2 http://127.0.0.1:8085/health && cli "$@"
+answering() { # The Glimmer server is shared with other programs: only one model of its size fits in memory. Stopping LocalRag leaves it running.
+  curl -fs -m 2 -o /dev/null http://127.0.0.1:8795/health && { echo "chat is already running"; return; }
+  local server="${GLIMMER_SERVER:-$HOME/.local/bin/glimmer-server}"
+  [ -x "$server" ] || { echo "The Glimmer server $server is missing. See \"AI models\" in README.md." >&2; exit 1; }
+  launch chat "--port 8795 " "$RAG_HOME" "$server"
 }
 cli() { sandbox-exec -D LOCALRAG_DIR="$HOME/.localrag" -f "$RAG_REPO/config/loopback-only.sb" "$RAG_HOME/app/LocalRag.Cli" "$@"; }
 quit() { # name, identifying text
@@ -62,10 +58,10 @@ start() {
   QDRANT__SERVICE__HOST=127.0.0.1 QDRANT__SERVICE__API_KEY="$(read_key services)" QDRANT__TELEMETRY_DISABLED=true QDRANT__LOG_LEVEL=WARN \
   QDRANT__STORAGE__STORAGE_PATH="$RAG_HOME/qdrant/storage" QDRANT__STORAGE__SNAPSHOTS_PATH="$RAG_HOME/qdrant/snapshots" \
     launch qdrant qdrant-1.20.3/qdrant "$RAG_HOME/qdrant" "$RAG_HOME/bin/qdrant-1.20.3/qdrant"
-  serve chat 8081 Qwen3.5-9B-Q4_K_M.gguf --ctx-size 16384 --reasoning off --cache-ram 512 --sleep-idle-seconds 900
+  answering
   serve embed 8082 bge-m3-q8_0.gguf --embedding --pooling cls --ctx-size 8192 --batch-size 8192 --ubatch-size 8192 --cache-ram 0
-  serve rerank 8086 qwen3-reranker-0.6b-q8_0.gguf --reranking --ctx-size 4096 --batch-size 4096 --ubatch-size 4096 --cache-ram 0
-  wait_for qdrant http://127.0.0.1:6333/healthz && wait_for embed http://127.0.0.1:8082/health && wait_for rerank http://127.0.0.1:8086/health && wait_for chat http://127.0.0.1:8081/health || exit 1
+  serve rerank 8085 bge-reranker-v2-m3-Q8_0.gguf --reranking --ctx-size 4096 --batch-size 4096 --ubatch-size 4096 --cache-ram 0
+  wait_for qdrant http://127.0.0.1:6333/healthz && wait_for embed http://127.0.0.1:8082/health && wait_for rerank http://127.0.0.1:8085/health && wait_for chat http://127.0.0.1:8795/health || exit 1
   launch worker LocalRag.Worker "$RAG_HOME" "$RAG_HOME/app/LocalRag.Worker"
   for _ in $(seq 60); do [ -f "$RAG_HOME/rag.db" ] && alive worker LocalRag.Worker && { echo "worker ready"; break; }; sleep 0.5; done
   alive worker LocalRag.Worker || { echo "worker did not start. See $LOGS/worker.log" >&2; exit 1; }
@@ -78,17 +74,17 @@ browse() { # signs the browser in with a code that works once
   [ -n "$code" ] && open "http://127.0.0.1:5210/sign-in?code=$code" || { echo "Could not sign in. See $LOGS/web.log" >&2; exit 1; }
 }
 halt() {
-  quit web LocalRag.Api; quit worker LocalRag.Worker; quit chat "--port 8081 "; quit embed "--port 8082 "; quit qwen06 "--port 8083 "; quit qwen4 "--port 8084 "; quit rerank "--port 8086 "; quit rerank2 "--port 8085 "; quit qdrant qdrant-1.20.3/qdrant
+  quit web LocalRag.Api; quit worker LocalRag.Worker; quit embed "--port 8082 "; quit rerank "--port 8085 "; quit qdrant qdrant-1.20.3/qdrant
   bash "$RAG_REPO/scripts/parser-down.sh"; echo "parser stopped"
 }
 status() {
   show() { alive "$1" "$2" && echo "$1 running" || echo "$1 stopped"; }
-  show qdrant qdrant-1.20.3/qdrant; show chat "--port 8081 "; show embed "--port 8082 "; show rerank "--port 8086 "; show worker LocalRag.Worker; show web LocalRag.Api
+  show qdrant qdrant-1.20.3/qdrant; show embed "--port 8082 "; show rerank "--port 8085 "; show worker LocalRag.Worker; show web LocalRag.Api
+  curl -fs -m 2 -o /dev/null http://127.0.0.1:8795/health && echo "chat running (shared)" || echo "chat stopped"
   [ "$(docker inspect -f '{{.State.Running}}' localrag-parser 2>/dev/null)" = true ] && echo "parser running" || echo "parser stopped (starts when needed)"
 }
 case "${1:-}" in
   start) start ;; key) read_key api ;; open) browse ;; stop) halt ;; status) status ;;
-  eval) case "${2:-}" in embedders) candidates "$@" ;; search) rerankers "$@" ;; *) cli "$@" ;; esac ;;
   restore) # the old library stays in place unless the whole backup is good, so the app is always started again
     case "${2:-}" in ""|-*) cli "$@"; exit ;; esac
     halt; cli "$@"; result=$?; echo; start; exit $result ;;

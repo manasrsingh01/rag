@@ -201,6 +201,8 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         if (firstToken is { } waited) Telemetry.Answer("first_word", waited);
         Telemetry.Answer("total", watch.ElapsedMilliseconds);
         var text = answer.ToString().Trim();
+        // The model's server can fail, or the model can use all its room for thinking. Neither shows up as an error here.
+        if (text.Length == 0) throw new RagException("answer_empty");
         var refused = text.StartsWith(Refusal, StringComparison.OrdinalIgnoreCase);
         var problems = refused ? [] : CitationChecker.Check(text, question, passages).ToList();
         if (finish == ChatFinishReason.Length) problems.Add("The answer was cut off at the length limit.");

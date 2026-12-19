@@ -27,7 +27,9 @@ namespace LocalRag.Infrastructure;
 
 public static class ServiceRegistration
 {
-    internal const string ModelHttp = "models", HealthHttp = "health";
+    internal const string ModelHttp = "models", AnswerHttp = "answers", HealthHttp = "health";
+    /// <summary>The shared server takes one request at a time, so an answer may first wait for another program's.</summary>
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromMinutes(15);
 
     public static IServiceCollection AddLocalRag(this IServiceCollection services, IConfiguration configuration)
     {
@@ -47,9 +49,11 @@ public static class ServiceRegistration
             http.Timeout = TimeSpan.FromMinutes(5); // includes loading a model after it has been idle
             http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ServiceKey(sp));
         }).ConfigurePrimaryHttpMessageHandler(LoopbackHandler.Create);
+        // The answering server is shared with other programs and asks for no key, so it is never sent ours.
+        services.AddHttpClient(AnswerHttp, http => http.Timeout = AnswerTimeout).ConfigurePrimaryHttpMessageHandler(LoopbackHandler.Create);
         services.AddHttpClient(HealthHttp).ConfigurePrimaryHttpMessageHandler(LoopbackHandler.Create);
         services.AddSingleton<KeyStore>().AddSingleton<Machine>().AddSingleton<IMachine>(sp => sp.GetRequiredService<Machine>()).AddSingleton<ISystemStatus, SystemStatus>().AddSingleton<IFinder, Finder>();
-        services.AddSingleton<IChatClient>(sp => Models(sp, Options(sp).ChatPort).GetChatClient(Options(sp).ChatModel).AsIChatClient());
+        services.AddSingleton<IChatClient>(sp => new ThinkingChatClient(Connect(sp, Options(sp).ChatPort, AnswerHttp, "none", AnswerTimeout).GetChatClient(Options(sp).ChatModel).AsIChatClient(), Options(sp).ThinkingTokens));
         services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(sp => Models(sp, Options(sp).EmbeddingPort).GetEmbeddingClient(Options(sp).EmbeddingModel).AsIEmbeddingGenerator());
         services.AddSingleton<IEmbedderFactory, EmbedderFactory>();
         services.AddSingleton<IRerankerFactory, RerankerFactory>();
@@ -71,12 +75,14 @@ public static class ServiceRegistration
         .AddFilter("LocalRag.Api.KeyAuthentication", LogLevel.Warning);
 
     /// <summary>Each model has its own server, and each server asks for the key.</summary>
-    internal static OpenAIClient Models(IServiceProvider services, int port) => new(new ApiKeyCredential(ServiceKey(services)), new OpenAIClientOptions
+    internal static OpenAIClient Models(IServiceProvider services, int port) => Connect(services, port, ModelHttp, ServiceKey(services), TimeSpan.FromMinutes(5));
+
+    private static OpenAIClient Connect(IServiceProvider services, int port, string http, string key, TimeSpan timeout) => new(new ApiKeyCredential(key), new OpenAIClientOptions
     {
         Endpoint = new Uri($"http://127.0.0.1:{port}/v1"),
-        Transport = new HttpClientPipelineTransport(services.GetRequiredService<IHttpClientFactory>().CreateClient(ModelHttp)),
+        Transport = new HttpClientPipelineTransport(services.GetRequiredService<IHttpClientFactory>().CreateClient(http)),
         RetryPolicy = new ClientRetryPolicy(2),
-        NetworkTimeout = TimeSpan.FromMinutes(5),
+        NetworkTimeout = timeout,
     });
 
     private static QdrantClient Qdrant(IServiceProvider services)

@@ -4,6 +4,7 @@ using LocalRag.Application;
 
 namespace LocalRag.Infrastructure;
 
+/// <summary>For BGE's reranker, which returns raw scores such as 5.3 or -11. They are turned into the 0 to 1 that <see cref="RagOptions.MinRelevance"/> is set for.</summary>
 public sealed class LlamaReranker(HttpClient http, Uri endpoint) : IReranker
 {
     private sealed record Item(int Index, [property: JsonPropertyName("relevance_score")] float Score);
@@ -18,7 +19,7 @@ public sealed class LlamaReranker(HttpClient http, Uri endpoint) : IReranker
         if (items.Length != texts.Count || items.Any(i => i.Index < 0 || i.Index >= texts.Count || !float.IsFinite(i.Score)) || items.DistinctBy(i => i.Index).Count() != texts.Count)
             throw new RagException("reranker_output_wrong");
         var scores = new float[texts.Count];
-        foreach (var item in items) scores[item.Index] = item.Score;
+        foreach (var item in items) scores[item.Index] = 1 / (1 + MathF.Exp(-item.Score));
         return scores;
     }
 }
