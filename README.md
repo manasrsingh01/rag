@@ -248,6 +248,7 @@ Run these after the setup. The ports, end-to-end, and calculation checks need Lo
 | `./scripts/check-parser.sh` | Parser results are the same as the saved ones |
 | `./scripts/check-end-to-end.sh` | The running app with its real models, including hidden instructions, deletion, and network access. First create the sample files (below). |
 | `python3 tests/check-calculations.py` | Answers about made-up spreadsheets, compared with exact results |
+| `python3 tests/check-injection.py` | Whether documents can give the model orders. Run it after changing the instructions or the answering model. |
 
 `./scripts/test.sh` needs no models. The same tests and the vulnerability check are set up to run on GitHub after each push.
 
