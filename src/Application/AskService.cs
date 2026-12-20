@@ -88,8 +88,10 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         SelectPassages(await RankAsync(question, collectionName, ct, filter), _options, question);
 
     /// <param name="question">Its words decide whether more than the usual amount of text is worth the wait.</param>
-    internal static List<Passage> SelectPassages(IReadOnlyList<RankedChunk> ranked, RagOptions options, string question)
+    /// <param name="everything">Take every hit that fits in ContextTokens, however the reranker judged it.</param>
+    internal static List<Passage> SelectPassages(IReadOnlyList<RankedChunk> ranked, RagOptions options, string question, bool everything = false)
     {
+        var (most, usual) = everything ? (ranked.Count, options.ContextTokens) : (options.MaxPassages, options.UsualContextTokens);
         var passages = new List<Passage>();
         if (ranked.Count == 0 || ranked.Max(r => r.Score) < options.MinScore) return passages;
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -98,9 +100,9 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         var open = KeywordEncoder.Words(question).ToHashSet();
         foreach (var hit in ranked)
         {
-            if (passages.Count == options.MaxPassages) break;
+            if (passages.Count == most) break;
             // Passages that have nothing to do with the question only make the model slower. A few are kept in case the judgement is wrong.
-            if (passages.Count >= options.SurePassages && hit.Relevance < options.MinRelevance) break;
+            if (!everything && passages.Count >= options.SurePassages && hit.Relevance < options.MinRelevance) break;
             var whole = hit.Section.TokenCount <= options.MaxSectionTokens;
             if (whole && !usedSections.Add(hit.Section.Id)) continue;
             var text = whole ? hit.Section.Text : hit.Chunk.Text;
@@ -108,7 +110,7 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
             var covered = KeywordEncoder.Words($"{hit.Title} {hit.Section.HeadingPath} {text}").Where(open.Contains).ToHashSet();
             // The model reads about 1000 tokens a second. Past the usual amount, only passages about a part of the question that nothing has covered yet are worth it.
             // That also holds for short ones that would still fit: filling the gap with less relevant text once made the model refuse a right result.
-            full |= passages.Count > 0 && used + size > options.UsualContextTokens;
+            full |= passages.Count > 0 && used + size > usual;
             if (used + size > options.ContextTokens || full && covered.Count == 0) continue;
             if (!seen.Add($"{hit.Title}\n{hit.Section.HeadingPath}\n{text}")) continue;
             used += size;
@@ -170,11 +172,14 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         var watch = Stopwatch.StartNew();
         if ((await tokens.CountAsync([asked], ct))[0] > 1000) throw new RagException("question_too_long");
         var question = await RewriteAsync(asked, history, ct);
-        var passages = await RetrieveAsync(question, collectionName, ct, filter);
+        var ranked = await RankAsync(question, collectionName, ct, filter);
+        IReadOnlyList<Passage> passages = SelectPassages(ranked, _options, question);
+        // The reranker can put the evidence too low, for example "IP67" for a question about water. So before refusing, the model sees everything that was found.
+        IReadOnlyList<Passage>? wider = SelectPassages(ranked, _options, question, everything: true) is var all && all.Count > passages.Count ? all : null;
         if (passages.Count > 0 && calculator is not null)
         {
             using var timing = Telemetry.Answer("calculate");
-            if (await calculator.TryAsync(question, passages, ct) is { } calculation) passages = WithCalculation(calculation, passages);
+            if (await calculator.TryAsync(question, passages, ct) is { } calculation) (passages, wider) = (WithCalculation(calculation, passages), null);
         }
         var retrievalMs = watch.ElapsedMilliseconds;
         yield return new AnswerSources(passages, question, retrievalMs);
@@ -189,13 +194,28 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         long? firstToken = null;
         var chatOptions = new ChatOptions { ModelId = _options.ChatModel, Temperature = 0, MaxOutputTokens = _options.MaxAnswerTokens };
         ChatFinishReason? finish = null;
-        await foreach (var update in chat.GetStreamingResponseAsync([new(ChatRole.System, Instructions), new(ChatRole.User, Prompt(question, passages))], chatOptions, ct))
+        while (true)
         {
-            finish = update.FinishReason ?? finish;
-            if (string.IsNullOrEmpty(update.Text)) continue;
-            firstToken ??= watch.ElapsedMilliseconds;
-            answer.Append(update.Text);
-            yield return new AnswerText(update.Text);
+            var shown = 0;
+            await foreach (var update in chat.GetStreamingResponseAsync([new(ChatRole.System, Instructions), new(ChatRole.User, Prompt(question, passages))], chatOptions, ct))
+            {
+                finish = update.FinishReason ?? finish;
+                if (string.IsNullOrEmpty(update.Text)) continue;
+                answer.Append(update.Text);
+                if (wider is not null && MayRefuse(answer.ToString())) continue; // not shown yet, because a second attempt may replace it
+                firstToken ??= watch.ElapsedMilliseconds;
+                yield return new AnswerText(answer.ToString(shown, answer.Length - shown));
+                shown = answer.Length;
+            }
+            if (wider is not null && answer.ToString().Trim().StartsWith(Refusal, StringComparison.OrdinalIgnoreCase))
+            {
+                (passages, wider, finish) = (wider, null, null);
+                answer.Clear();
+                yield return new AnswerSources(passages, question, retrievalMs);
+                continue;
+            }
+            if (shown < answer.Length) yield return new AnswerText(answer.ToString(shown, answer.Length - shown)); // it ended while it still looked like a refusal
+            break;
         }
 
         if (firstToken is { } waited) Telemetry.Answer("first_word", waited);
@@ -208,6 +228,13 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         if (finish == ChatFinishReason.Length) problems.Add("The answer was cut off at the length limit.");
         var labels = CitationChecker.Labels(text).ToHashSet();
         yield return new AnswerDone(text, refused, [.. passages.Where(p => labels.Contains(p.Label))], problems, passages, retrievalMs, firstToken, watch.ElapsedMilliseconds, question);
+    }
+
+    /// <summary>True while the text is the start of a refusal, or a refusal.</summary>
+    internal static bool MayRefuse(string text)
+    {
+        text = text.TrimStart();
+        return text.StartsWith(Refusal, StringComparison.OrdinalIgnoreCase) || Refusal.StartsWith(text.TrimEnd(), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>The full text the model was given, for the details view.</summary>

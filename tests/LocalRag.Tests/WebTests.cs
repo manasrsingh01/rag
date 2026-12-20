@@ -424,6 +424,32 @@ public sealed class WebTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Before_refusing_the_model_sees_everything_that_was_found()
+    {
+        using var client = Client();
+        var id = await NewCollection(client);
+        for (var i = 0; i < 15; i++) await Upload(client, id, $"f{i}.md", $"pump fact number{i}");
+        await Process();
+        static int Sources(string prompt) => prompt.Split("<<<").Length - 1;
+
+        _chat.Reply = prompt => Sources(prompt) > 12 ? "It needs 40 bar [S1]." : AskService.Refusal;
+        var events = (await Ask(client, id, "pump")).Events;
+        Assert.Equal([12, 15], _chat.Asked.Select(Sources));
+        Assert.Contains("\"refused\":false", events);
+        Assert.DoesNotContain("enough", events); // the first refusal is never shown
+
+        (_chat.Asked, _chat.Reply) = ([], _ => AskService.Refusal);
+        events = (await Ask(client, id, "pump")).Events;
+        Assert.Equal(2, _chat.Asked.Count); // only one more attempt
+        Assert.Contains("\"refused\":true", events);
+
+        (_chat.Asked, _chat.Reply) = ([], _ => "I don't see a limit [S1].");
+        events = (await Ask(client, id, "pump")).Events;
+        Assert.Single(_chat.Asked); // an answer that only starts like a refusal is kept whole
+        Assert.Contains("I don't see a limit [S1].", System.Text.RegularExpressions.Regex.Unescape(events));
+    }
+
+    [Fact]
     public void Answer_text_never_becomes_markup()
     {
         var blocks = TextFormat.Parse("""
@@ -510,6 +536,7 @@ public sealed class WebTests : IAsyncLifetime
     private sealed class FakeChat : IChatClient
     {
         public bool Endless, Broken, Silent;
+        public Func<string, string>? Reply;
         public List<string> Asked = [];
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)
         {
@@ -520,6 +547,12 @@ public sealed class WebTests : IAsyncLifetime
         {
             if (Broken) throw new HttpRequestException("secret detail");
             if (Silent) yield break;
+            if (Reply is not null)
+            {
+                Asked.Add(messages.Last().Text);
+                foreach (var part in Reply(messages.Last().Text).Split(' ').Select((w, i) => i == 0 ? w : " " + w)) yield return new(ChatRole.Assistant, part);
+                yield break;
+            }
             if (!Endless) { yield return new(ChatRole.Assistant, "It needs 40 bar"); yield return new(ChatRole.Assistant, " [S1]."); yield break; }
             while (true) { yield return new(ChatRole.Assistant, "word "); await Task.Delay(5, ct); }
         }
