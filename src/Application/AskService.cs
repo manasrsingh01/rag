@@ -130,6 +130,40 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         return passages;
     }
 
+    /// <summary>
+    /// Everything that was found, and the best documents in full if they are short. A question about "all lines" needs more places in a document than a search finds.
+    /// </summary>
+    private async Task<IReadOnlyList<Passage>> WidenAsync(IReadOnlyList<RankedChunk> ranked, string question, CancellationToken ct)
+    {
+        var found = SelectPassages(ranked, _options, question, everything: true);
+        if (found.Count == 0) return found;
+        var best = ranked.DistinctBy(r => r.DocumentId).Take(_options.WholeDocuments).ToList();
+        var generations = best.Select(b => b.Section.GenerationId).ToList();
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var sizes = await db.Sections.Where(s => generations.Contains(s.GenerationId)).GroupBy(s => s.GenerationId)
+            .Select(g => new { g.Key, Tokens = g.Sum(s => s.TokenCount) }).ToDictionaryAsync(g => g.Key, g => g.Tokens, ct);
+        var (whole, used) = (new List<RankedChunk>(), 0);
+        foreach (var hit in best)
+        {
+            if (!sizes.TryGetValue(hit.Section.GenerationId, out var size) || used + size > _options.WholeDocumentTokens) continue;
+            used += size;
+            whole.Add(hit);
+        }
+        generations = [.. whole.Select(w => w.Section.GenerationId)];
+        var sections = (await db.Sections.AsNoTracking().Where(s => generations.Contains(s.GenerationId)).OrderBy(s => s.Ordinal).ToListAsync(ct)).ToLookup(s => s.GenerationId);
+        return AddWhole(found, [.. whole.Select(w => (w, (IReadOnlyList<Section>)[.. sections[w.Section.GenerationId]]))]);
+    }
+
+    /// <summary>Whole documents come first and in reading order, so that related sections stay together.</summary>
+    internal static IReadOnlyList<Passage> AddWhole(IReadOnlyList<Passage> found, IReadOnlyList<(RankedChunk Hit, IReadOnlyList<Section> Sections)> documents)
+    {
+        var whole = documents.SelectMany(d => d.Sections.Where(s => !string.IsNullOrWhiteSpace(s.Text)).Select(s =>
+            new Passage("", d.Hit.Title ?? System.IO.Path.GetFileName(d.Hit.Path), d.Hit.Path, s.HeadingPath, s.PageStart, s.PageEnd, s.Text, s.TokenCount, d.Hit.Score)
+                { DocumentId = d.Hit.DocumentId, Changed = d.Hit.Changed }));
+        var covered = documents.Select(d => d.Hit.DocumentId).ToHashSet();
+        return [.. whole.Concat(found.Where(p => !covered.Contains(p.DocumentId))).Select((p, i) => p with { Label = $"S{i + 1}" })];
+    }
+
     /// <summary>The calculation covers every row of its table. Passages with only some of the rows are left out, because the model added those up itself.</summary>
     internal static IReadOnlyList<Passage> WithCalculation(Calculation calculation, IReadOnlyList<Passage> passages)
     {
@@ -186,7 +220,7 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         var ranked = await RankAsync(question, collectionName, ct, filter);
         IReadOnlyList<Passage> passages = SelectPassages(ranked, _options, question);
         // The reranker can put the evidence too low, for example "IP67" for a question about water. So before refusing, the model sees everything that was found.
-        IReadOnlyList<Passage>? wider = SelectPassages(ranked, _options, question, everything: true) is var all && all.Count > passages.Count ? all : null;
+        IReadOnlyList<Passage>? wider = await WidenAsync(ranked, question, ct) is var all && all.Count > passages.Count ? all : null;
         if (passages.Count > 0 && calculator is not null)
         {
             if (Calculator.MayApply(passages)) yield return new AnswerStep(AnswerStage.Calculating);

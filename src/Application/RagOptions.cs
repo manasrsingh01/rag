@@ -42,6 +42,9 @@ public sealed class RagOptions
     /// <summary>The most text for one answer. Text past the usual amount below is only used if it covers another part of the question.</summary>
     [Range(100, 100_000)] public int ContextTokens { get; set; } = 4000;
     [Range(100, 100_000)] public int UsualContextTokens { get; set; } = 1800;
+    /// <summary>Before refusing, this many of the best documents are read in full, if together they are no longer than the limit below.</summary>
+    [Range(0, 20)] public int WholeDocuments { get; set; } = 3;
+    [Range(0, 50_000)] public int WholeDocumentTokens { get; set; } = 4000;
     [Range(50, 100_000)] public int MaxSectionTokens { get; set; } = 1000;
     /// <summary>Below this similarity the question is refused without asking the model. Calibrated in Phase 2.</summary>
     [Range(-1.0, 1.0)] public double MinScore { get; set; } = 0.35;

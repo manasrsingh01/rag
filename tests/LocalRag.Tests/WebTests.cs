@@ -470,6 +470,31 @@ public sealed class WebTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Before_refusing_the_model_reads_short_documents_in_full_but_not_long_ones()
+    {
+        using var client = Client();
+        var id = await NewCollection(client);
+        var sections = string.Join("\n\n", Enumerable.Range(1, 30).Select(i => $"## Line {i}\nunit{i} holds value{i}"));
+        await Upload(client, id, "short.md", $"Lines\n## Pump\npump overview\n\n{sections}");
+        await Process();
+        static bool Complete(string prompt) => Enumerable.Range(1, 30).All(i => prompt.Contains($"unit{i} holds"));
+        _chat.Reply = prompt => Complete(prompt) ? "It holds value30 [S31]." : AskService.Refusal;
+        var events = (await Ask(client, id, "pump")).Events;
+        Assert.Equal(2, _chat.Asked.Count);
+        Assert.Contains("\"refused\":false", events);
+        Assert.True(_chat.Asked[1].IndexOf("unit2 holds", StringComparison.Ordinal) < _chat.Asked[1].IndexOf("unit10 holds", StringComparison.Ordinal)); // reading order
+
+        var other = await NewCollection(client, "Long");
+        await Upload(client, other, "long.md", $"Lines\n## Pump\npump overview\n\n{sections}\n\n## Rest\n{string.Join(' ', Enumerable.Repeat("filler", 6000))}");
+        await Process();
+        _chat.Asked = [];
+        events = (await Ask(client, other, "pump")).Events;
+        Assert.NotEmpty(_chat.Asked);
+        Assert.DoesNotContain(_chat.Asked, Complete);
+        Assert.Contains("\"refused\":true", events);
+    }
+
+    [Fact]
     public void Answer_text_never_becomes_markup()
     {
         var blocks = TextFormat.Parse("""
@@ -529,7 +554,9 @@ public sealed class WebTests : IAsyncLifetime
     private sealed class LineParser(FileStore files) : IDocumentParser
     {
         public async Task<ParsedDocument> ParseAsync(Document d, CancellationToken ct) => new("1.0", "fake", "", d.Sha256, "succeeded", new(d.MediaType, null, null),
-            [new(0, "paragraph", await File.ReadAllTextAsync(files.PathOf(d.Sha256), ct), [], null, new(null, null, null), null)], [], []);
+            [.. (await File.ReadAllTextAsync(files.PathOf(d.Sha256), ct)).Split("\n## ").Select((part, i) => i == 0
+                ? new ParsedBlock(0, "paragraph", part, [], null, new(null, null, null), null)
+                : new ParsedBlock(i, "paragraph", part[(part.IndexOf('\n') + 1)..], [part.Split('\n')[0]], null, new(null, null, null), null))], [], []);
     }
     private sealed class FlatEmbedder : IEmbeddingGenerator<string, Embedding<float>>
     {
