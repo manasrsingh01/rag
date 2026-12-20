@@ -12,7 +12,7 @@ public static partial class CitationChecker
 
     public static IEnumerable<string> Check(string answer, string question, IReadOnlyList<Passage> passages)
     {
-        var sources = passages.ToDictionary(p => p.Label, p => Normalize($"{p.Title} {p.HeadingPath} {p.Text}"));
+        var sources = passages.ToDictionary(p => p.Label, p => Normalize($"{p.Title} {p.HeadingPath} {p.Text} {p.Changed:yyyy-MM-dd}"));
         foreach (var unknown in Labels(answer).Where(l => !sources.ContainsKey(l)).Distinct())
             yield return $"Cites {unknown}, which was not retrieved.";
 

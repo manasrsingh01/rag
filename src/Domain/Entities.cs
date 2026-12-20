@@ -203,9 +203,13 @@ public sealed class MessageSource
     public required string Text { get; init; }
     public int Tokens { get; init; }
     public float Score { get; init; }
+    /// <summary>The date of the file when the answer was written.</summary>
+    public DateOnly? Changed { get; init; }
 }
 
 public static class Clock
 {
     public static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    /// <summary>The day on this Mac's calendar.</summary>
+    public static DateOnly Day(long time) => DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeMilliseconds(time).LocalDateTime);
 }

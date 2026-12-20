@@ -33,5 +33,8 @@ public sealed class AnswerVerifier(IChatClient chat, IOptions<RagOptions> option
         catch (JsonException) { return null; }
     }
 
+    /// <summary>The title as the check sees it. Without the date, it could not confirm that one source is older than another.</summary>
+    public static string Dated(string title, DateOnly? changed) => changed is { } day ? $"{title} (file date {day:yyyy-MM-dd})" : title;
+
     public static IReadOnlyList<CheckedClaim> Read(string? saved) => saved is null ? [] : JsonSerializer.Deserialize<CheckedClaim[]>(saved, Json) ?? [];
 }

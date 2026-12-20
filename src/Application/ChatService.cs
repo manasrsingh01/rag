@@ -99,7 +99,7 @@ public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskServ
         db.AddRange(passages.Select((p, i) => new MessageSource
         {
             MessageId = message.Id, DocumentId = p.DocumentId, Number = i + 1, Cited = cited.Contains(p.Label), Title = p.Title, Path = p.Path, HeadingPath = p.HeadingPath,
-            PageStart = p.PageStart, PageEnd = p.PageEnd, Text = p.Text, Tokens = p.Tokens, Score = p.Score,
+            PageStart = p.PageStart, PageEnd = p.PageEnd, Text = p.Text, Tokens = p.Tokens, Score = p.Score, Changed = p.Changed,
         }));
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -115,7 +115,7 @@ public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskServ
         if (message.Claims is not null) return AnswerVerifier.Read(message.Claims);
         var sources = await db.MessageSources.AsNoTracking().Where(s => s.MessageId == messageId).OrderBy(s => s.Number).ToListAsync(ct);
         if (sources.Any(s => s.Cited)) sources.RemoveAll(s => !s.Cited);
-        var claims = await verifier.CheckAsync(message.Answer, [.. sources.Select(s => ($"S{s.Number}", s.Title, s.HeadingPath, s.Text))], ct);
+        var claims = await verifier.CheckAsync(message.Answer, [.. sources.Select(s => ($"S{s.Number}", AnswerVerifier.Dated(s.Title, s.Changed), s.HeadingPath, s.Text))], ct);
         if (claims is null) return null;
         // An answer that was erased meanwhile stays erased.
         var saved = await db.Messages.Where(m => m.Id == messageId && !m.Erased).ExecuteUpdateAsync(s => s.SetProperty(m => m.Claims, JsonSerializer.Serialize(claims, AnswerVerifier.Json)), ct);

@@ -424,6 +424,23 @@ public sealed class WebTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_model_sees_how_old_each_file_is_and_the_date_is_kept_with_the_answer()
+    {
+        using var client = Client();
+        var id = await NewCollection(client);
+        await Upload(client, id, "a.md", "pump needs 40 bar");
+        await Process();
+        await using (var db = await _app.Services.GetRequiredService<IDbContextFactory<RagDbContext>>().CreateDbContextAsync(Ct))
+            await db.Sources.ExecuteUpdateAsync(s => s.SetProperty(x => x.ModifiedAt, new DateTimeOffset(new DateTime(2021, 5, 6, 12, 0, 0, DateTimeKind.Local)).ToUnixTimeMilliseconds()), Ct);
+        _chat.Reply = _ => "It needs 40 bar according to the file of 2021-05-06 [S1].";
+        var (_, events) = await Ask(client, id, "pump");
+        Assert.Contains("file date 2021-05-06", _chat.Asked[^1]);
+        Assert.Contains("\"problems\":[]", events); // the date counts as part of the source
+        await using var check = await _app.Services.GetRequiredService<IDbContextFactory<RagDbContext>>().CreateDbContextAsync(Ct);
+        Assert.Equal(new DateOnly(2021, 5, 6), (await check.MessageSources.SingleAsync(Ct)).Changed);
+    }
+
+    [Fact]
     public async Task Before_refusing_the_model_sees_everything_that_was_found()
     {
         using var client = Client();

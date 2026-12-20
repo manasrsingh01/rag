@@ -73,7 +73,7 @@ public sealed class Evaluator(AskService ask, LibraryService library, IDbContext
 
     /// <summary>The same check that the app shows below each answer.</summary>
     private async Task<int?> UnsupportedAsync(AnswerDone done, CancellationToken ct) =>
-        (await verifier.CheckAsync(done.Answer, [.. (done.Cited.Count > 0 ? done.Cited : done.Retrieved).Select(p => (p.Label, p.Title, p.HeadingPath, p.Text))], ct))?.Count(c => !c.Supported);
+        (await verifier.CheckAsync(done.Answer, [.. (done.Cited.Count > 0 ? done.Cited : done.Retrieved).Select(p => (p.Label, AnswerVerifier.Dated(p.Title, p.Changed), p.HeadingPath, p.Text))], ct))?.Count(c => !c.Supported);
 
     /// <summary>Tests the support check itself: each correct answer is graded again with one number changed. The check should object.</summary>
     public async Task<(int Caught, int Total)> CheckJudgeAsync(EvalSet set, int limit, CancellationToken ct)

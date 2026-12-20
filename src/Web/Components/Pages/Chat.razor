@@ -82,7 +82,7 @@
                                         <div class="table-wrap"><table><thead><tr><th>#</th><th>Passage the model was given</th><th>Similarity</th><th>Tokens</th><th>Cited</th></tr></thead><tbody>
                                             @foreach (var s in m.Sources) { <tr><td>@s.Number</td><td><button type="button" class="link" @onclick="() => Open(m.Message.Id, Views(m.Sources), s.Number)">@s.HeadingPath</button></td><td>@(s.Score > 0 ? s.Score.ToString("F2") : "words only")</td><td>@s.Tokens</td><td>@(s.Cited ? "yes" : "")</td></tr> }
                                         </tbody></table></div>
-                                        <details><summary>Full prompt</summary><pre>@AskService.DescribePrompt(m.Message.SearchedFor, [.. m.Sources.Select(s => new Passage($"S{s.Number}", s.Title, s.Path, s.HeadingPath, s.PageStart, s.PageEnd, s.Text, s.Tokens, s.Score))])</pre></details>
+                                        <details><summary>Full prompt</summary><pre>@AskService.DescribePrompt(m.Message.SearchedFor, [.. m.Sources.Select(s => new Passage($"S{s.Number}", s.Title, s.Path, s.HeadingPath, s.PageStart, s.PageEnd, s.Text, s.Tokens, s.Score) { Changed = s.Changed })])</pre></details>
                                     </div>
                                 }
                             }

@@ -199,7 +199,7 @@ public sealed class Calculator(ITableDatabase database, IChatClient chat, FileSt
         if (result.Cut) text.Append("\n(more rows were left out)");
         text.Append($"\n\nQuery: {string.Join(' ', plan.Sql.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))}");
         var source = passages.First(p => p.DocumentId == used[0].DocumentId);
-        return new(new Passage($"S{passages.Count + 1}", string.Join(" and ", used.Select(t => t.Title).Distinct()), source.Path, "Calculation", null, null, text.ToString(), text.Length / 3, source.Score) { DocumentId = source.DocumentId }, [.. used.Select(t => (t.DocumentId, t.Sheet))]);
+        return new(new Passage($"S{passages.Count + 1}", string.Join(" and ", used.Select(t => t.Title).Distinct()), source.Path, "Calculation", null, null, text.ToString(), text.Length / 3, source.Score) { DocumentId = source.DocumentId, Changed = source.Changed }, [.. used.Select(t => (t.DocumentId, t.Sheet))]);
     }
 
     private static string Describe(DataTable table)
