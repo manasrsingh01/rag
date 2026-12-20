@@ -114,6 +114,7 @@ internal static class Endpoints
             {
                 AnswerStarted e => ("started", (object)e),
                 AnswerSources e => ("sources", e),
+                AnswerStep e => ("step", new { Stage = e.Stage.ToString() }),
                 AnswerText e => ("text", e),
                 AnswerDone e => ("done", new { e.Answer, e.Refused, e.Problems, Cited = e.Cited.Select(c => c.Label), e.RetrievalMs, e.FirstTokenMs, e.TotalMs }),
                 AnswerFailed e => ("failed", e),

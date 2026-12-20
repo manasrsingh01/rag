@@ -24,6 +24,9 @@ public sealed record Turn(string Question, string Answer);
 
 public abstract record AnswerEvent;
 public sealed record AnswerText(string Text) : AnswerEvent;
+/// <summary>What is being done now, for whoever is waiting. Reading needs no step of its own: it starts with the sources.</summary>
+public sealed record AnswerStep(AnswerStage Stage) : AnswerEvent;
+public enum AnswerStage { Understanding, Searching, Calculating, LookingFurther }
 public sealed record AnswerDone(string Answer, bool Refused, IReadOnlyList<Passage> Cited, IReadOnlyList<string> Problems,
     IReadOnlyList<Passage> Retrieved, long RetrievalMs, long? FirstTokenMs, long TotalMs, string SearchedFor) : AnswerEvent;
 /// <summary>Sent once the passages are known, before the model starts writing.</summary>
@@ -171,13 +174,16 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
     {
         var watch = Stopwatch.StartNew();
         if ((await tokens.CountAsync([asked], ct))[0] > 1000) throw new RagException("question_too_long");
+        if (history.Count > 0) yield return new AnswerStep(AnswerStage.Understanding);
         var question = await RewriteAsync(asked, history, ct);
+        yield return new AnswerStep(AnswerStage.Searching);
         var ranked = await RankAsync(question, collectionName, ct, filter);
         IReadOnlyList<Passage> passages = SelectPassages(ranked, _options, question);
         // The reranker can put the evidence too low, for example "IP67" for a question about water. So before refusing, the model sees everything that was found.
         IReadOnlyList<Passage>? wider = SelectPassages(ranked, _options, question, everything: true) is var all && all.Count > passages.Count ? all : null;
         if (passages.Count > 0 && calculator is not null)
         {
+            if (Calculator.MayApply(passages)) yield return new AnswerStep(AnswerStage.Calculating);
             using var timing = Telemetry.Answer("calculate");
             if (await calculator.TryAsync(question, passages, ct) is { } calculation) (passages, wider) = (WithCalculation(calculation, passages), null);
         }
@@ -211,6 +217,7 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
             {
                 (passages, wider, finish) = (wider, null, null);
                 answer.Clear();
+                yield return new AnswerStep(AnswerStage.LookingFurther);
                 yield return new AnswerSources(passages, question, retrievalMs);
                 continue;
             }

@@ -127,6 +127,10 @@ public sealed class Calculator(ITableDatabase database, IChatClient chat, FileSt
     private sealed record Plan(bool TablesCanAnswer, string Shows, string Sql);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>A quick guess from the file names, only to tell the user what is happening.</summary>
+    public static bool MayApply(IReadOnlyList<Passage> passages) =>
+        passages.Take(2).Any(p => System.IO.Path.GetExtension(p.Path).ToLowerInvariant() is ".xlsx" or ".csv" or ".tsv" or ".json" or ".jsonl" or ".ndjson");
+
     /// <returns>A passage with the result, or null when the question is not about a table or no query worked.</returns>
     public async Task<Calculation?> TryAsync(string question, IReadOnlyList<Passage> passages, CancellationToken ct)
     {

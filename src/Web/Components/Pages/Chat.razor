@@ -94,7 +94,8 @@
                             <h2 class="question">@live.Question</h2>
                             @if (live.Text.Length == 0)
                             {
-                                <p class="progress"><span class="pulse"></span>@(live.Passages is null ? "Searching your documents…" : live.Passages.Count == 0 ? "Nothing relevant found" : $"Reading {live.Passages.Count} passages from {Count(live.Passages.Select(p => p.Path).Distinct().Count(), "document")}…")</p>
+                                <p class="progress"><span class="pulse"></span>@live.Progress</p>
+                                @if (live.Slow) { <p class="hint">This is taking longer than usual. The answering model may be loading, or busy with another program.</p> }
                             }
                             <div class="answer"><FormattedText Text="@live.Text" OnCite="n => Open(Guid.Empty, Views(live.Passages ?? []), n)" Active="@(_sourceOwner == Guid.Empty ? _source?.Number : null)" /></div>
                             @if (_waiting.Count > 0)
@@ -151,7 +152,11 @@
     [Parameter] public Guid? Id { get; set; }
 
     private sealed record SourceView(int Number, string Title, string Where, string Path, int? Page, string Text, Guid DocumentId, bool Cited);
-    private sealed class Live { public required string Question; public Guid? Conversation; public string Text = ""; public IReadOnlyList<Passage>? Passages; }
+    private sealed class Live { public required string Question; public Guid? Conversation; public string Text = ""; public IReadOnlyList<Passage>? Passages; public AnswerStage? Stage; public bool Slow;
+        public string Progress => Passages is { Count: 0 } ? "Nothing relevant found"
+            : Passages is not null ? $"{(Stage is AnswerStage.LookingFurther ? "Not enough yet. Looking further, in" : "Reading")} {Passages.Count} passages from {Count(Passages.Select(p => p.Path).Distinct().Count(), "document")}…"
+            : Stage switch { AnswerStage.Understanding => "Working out what your follow-up is about…", AnswerStage.Calculating => "Calculating from your spreadsheet…", _ => "Searching your documents…" };
+    }
 
     private ConversationDetail? _detail;
     private IReadOnlyList<CollectionInfo> _collections = [];
@@ -236,6 +241,14 @@
         await CheckAsync();
     }
 
+    private async Task NoticeSlowAsync(Live live, CancellationToken stopped)
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(30), stopped); } catch (OperationCanceledException) { return; }
+        if (_disposed || _live != live || live.Text.Length > 0) return;
+        live.Slow = true;
+        StateHasChanged();
+    }
+
     /// <returns>The conversation, and whether the question was answered to the end.</returns>
     private async Task<(Guid? Conversation, bool Finished)> AskAsync(Guid collection, Guid? conversation, string text, SearchFilter filter)
     {
@@ -246,6 +259,7 @@
         StateHasChanged();
         await Js.RunAsync("size", _box);
         var drawn = Environment.TickCount64;
+        _ = NoticeSlowAsync(live, _stop.Token);
         try
         {
             await foreach (var item in Chats.AskAsync(collection, conversation, text, _stop.Token, filter))
@@ -258,6 +272,7 @@
                         live.Conversation = s.ConversationId;
                         if (!_disposed && Id is null) { Nav.NavigateTo($"/chat/{s.ConversationId}", replace: true); Ui.ConversationsChanged(); }
                         break;
+                    case AnswerStep s: live.Stage = s.Stage; break;
                     case AnswerSources s: live.Passages = s.Passages; break;
                     case AnswerText t: live.Text += t.Text; break;
                     case AnswerDone d: finished = true; if (!d.Refused) _toCheck.Add(message); break;

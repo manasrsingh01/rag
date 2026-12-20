@@ -437,6 +437,8 @@ public sealed class WebTests : IAsyncLifetime
         Assert.Equal([12, 15], _chat.Asked.Select(Sources));
         Assert.Contains("\"refused\":false", events);
         Assert.DoesNotContain("enough", events); // the first refusal is never shown
+        Assert.Equal(["Searching", "LookingFurther"], Stages(events));
+        static List<string> Stages(string events) => [.. System.Text.RegularExpressions.Regex.Matches(events, "\"stage\":\"(\\w+)\"").Select(m => m.Groups[1].Value)];
 
         (_chat.Asked, _chat.Reply) = ([], _ => AskService.Refusal);
         events = (await Ask(client, id, "pump")).Events;
@@ -444,9 +446,10 @@ public sealed class WebTests : IAsyncLifetime
         Assert.Contains("\"refused\":true", events);
 
         (_chat.Asked, _chat.Reply) = ([], _ => "I don't see a limit [S1].");
-        events = (await Ask(client, id, "pump")).Events;
+        (var conversation, events) = await Ask(client, id, "pump");
         Assert.Single(_chat.Asked); // an answer that only starts like a refusal is kept whole
         Assert.Contains("I don't see a limit [S1].", System.Text.RegularExpressions.Regex.Unescape(events));
+        Assert.Equal(["Understanding", "Searching"], Stages((await Ask(client, id, "pump", conversation)).Events));
     }
 
     [Fact]
