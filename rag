@@ -31,16 +31,16 @@ wait_for() { # name, url
 }
 serve() { # name, port, model file, options...
   # One server per model. llama-server's combined mode starts inner servers that do not ask for the key.
-  # They run on the processor. On the graphics chip they leave too little memory for Glimmer, which then fails until it is restarted.
+  # They run on the processor. On the graphics chip they leave too little memory for the answering model, which then fails until it is restarted.
   local name=$1 port=$2 file=$3; shift 3
   [ -s "$RAG_HOME/models/$file" ] || { echo "The model $file is missing. Run ./scripts/install-tools.sh to download it again." >&2; exit 1; }
   LLAMA_API_KEY="$(read_key services)" launch "$name" "--port $port " "$RAG_HOME/models" "$RAG_TOOLS/llama/llama-server" --host 127.0.0.1 --port "$port" --offline --no-ui --no-slots \
     --cors-origins localhost --log-verbosity 2 --parallel 1 --device none --model "$file" "$@"
 }
-answering() { # The Glimmer server is shared with other programs: only one model of its size fits in memory. Stopping LocalRag leaves it running.
+answering() { # The chat model server (Cascade-3 since 2026-12-27) is shared with other programs: only one model of its size fits in memory. Stopping LocalRag leaves it running.
   curl -fs -m 2 -o /dev/null http://127.0.0.1:8795/health && { echo "chat is already running"; return; }
-  local server="${GLIMMER_SERVER:-$HOME/.local/bin/glimmer-server}"
-  [ -x "$server" ] || { echo "The Glimmer server $server is missing. See \"AI models\" in README.md." >&2; exit 1; }
+  local server="${CHAT_SERVER:-${GLIMMER_SERVER:-$HOME/.local/bin/cascade-server}}"
+  [ -x "$server" ] || { echo "The chat model server $server is missing. See \"AI models\" in README.md." >&2; exit 1; }
   launch chat "--port 8795 " "$RAG_HOME" "$server"
 }
 cli() { sandbox-exec -D LOCALRAG_DIR="$HOME/.localrag" -f "$RAG_REPO/config/loopback-only.sb" "$RAG_HOME/app/LocalRag.Cli" "$@"; }

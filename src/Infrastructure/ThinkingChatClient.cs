@@ -19,6 +19,15 @@ public sealed class ThinkingChatClient(IChatClient inner, int thinkingTokens) : 
         var copy = options?.Clone() ?? new ChatOptions();
         copy.MaxOutputTokens += thinkingTokens; // stays empty when the caller set no limit
         copy.Reasoning ??= new ReasoningOptions { Effort = ReasoningEffort.Low };
+        // Some models (Cascade-3) ignore the effort and can think until the limit, leaving no answer. llama-server ends the thinking at this budget.
+        copy.RawRepresentationFactory ??= _ =>
+        {
+            var request = new OpenAI.Chat.ChatCompletionOptions();
+#pragma warning disable SCME0001 // the only way to add a field; ThinkingChatClientTests fails if a library update breaks it
+            request.Patch.Set("$.thinking_budget_tokens"u8, thinkingTokens);
+#pragma warning restore SCME0001
+            return request;
+        };
         return copy;
     }
 }

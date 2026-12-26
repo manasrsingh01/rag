@@ -59,6 +59,7 @@ public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskServ
                     item = new AnswerFailed(error = ErrorText.Explain(message.ErrorCode));
                 }
                 if (item is AnswerText part) text.Append(part.Text);
+                if (item is AnswerRevised rewrite) text.Clear().Append(rewrite.Text);
                 if (item is AnswerSources found) (passages, message.SearchedFor, message.RetrievalMs) = (found.Passages, found.SearchedFor, found.RetrievalMs);
                 if (item is AnswerDone end) { done = end; message.State = MessageState.Done; break; }
                 yield return item;
@@ -69,6 +70,8 @@ public sealed class ChatService(IDbContextFactory<RagDbContext> factory, AskServ
         {
             message.Answer = done?.Answer ?? text.ToString().Trim();
             (message.Refused, message.Problems, message.FirstTokenMs, message.TotalMs) = (done?.Refused ?? false, string.Join('\n', done?.Problems ?? []), done?.FirstTokenMs, done?.TotalMs ?? 0);
+            // Checked during the answer, so the check is not run again when the answer is shown.
+            if (done?.Claims is { Count: > 0 } claims) message.Claims = JsonSerializer.Serialize(claims, AnswerVerifier.Json);
             await SaveAsync(message, passages);
         }
         if (done is not null) yield return done; // after saving, so a reader can load it at once

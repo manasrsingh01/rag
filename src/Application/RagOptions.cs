@@ -6,7 +6,7 @@ public sealed class RagOptions
 {
     [Required] public string Home { get; set; } = Environment.GetEnvironmentVariable("RAG_HOME") is { Length: > 0 } home
         ? home : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/LocalRag");
-    /// <summary>The Glimmer server, which other programs on this Mac share.</summary>
+    /// <summary>The answering model's server (Cascade-3), which other programs on this Mac share.</summary>
     [Range(1, 65535)] public int ChatPort { get; set; } = 8795;
     [Range(1, 65535)] public int EmbeddingPort { get; set; } = 8082;
     [Range(1, 65535)] public int QdrantGrpcPort { get; set; } = 6334;
@@ -18,6 +18,7 @@ public sealed class RagOptions
     /// <summary>A collector for times and counts, such as http://127.0.0.1:4318. Only an address on this Mac is accepted. Empty for none.</summary>
     [RegularExpression(@"^(http://127\.0\.0\.1:\d{1,5})?$", ErrorMessage = "OtlpEndpoint must look like http://127.0.0.1:4318.")] public string OtlpEndpoint { get; set; } = "";
 
+    /// <summary>The name the server gives the model. Still "glimmer", the name kept when Cascade-3 replaced Glimmer.</summary>
     [Required] public string ChatModel { get; set; } = "glimmer";
     [Required] public string EmbeddingModel { get; set; } = "embed";
     /// <summary>Identifies the embedding model in the index. Changing it requires a new index.</summary>
@@ -51,6 +52,9 @@ public sealed class RagOptions
     [Range(16, 8192)] public int MaxAnswerTokens { get; set; } = 700;
     /// <summary>Room for the answering model to think, added to the output limit of every call.</summary>
     [Range(0, 32_000)] public int ThinkingTokens { get; set; } = 3000;
+
+    /// <summary>Check every answer against its sources with the model as well as with code, and rewrite it once if a check finds a problem.</summary>
+    public bool ReviewAnswers { get; set; } = true;
 
     [Range(1, 10)] public int MaxAttempts { get; set; } = 3;
     [Range(1, 20_000)] public int MaxPages { get; set; } = 5000;

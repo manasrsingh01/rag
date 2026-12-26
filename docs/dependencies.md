@@ -110,7 +110,8 @@ Docling [supports](https://github.com/docling-project/docling/blob/main/docs/usa
 
 | Role | Model | File | License | Published | Source |
 |---|---|---|---|---|---|
-| **Answering** | Muse Glimmer 1.5 30B, Q4_K_XL | | | | Shared with other programs, not downloaded by LocalRag |
+| **Answering** | NVIDIA Nemotron-Labs Cascade-3 30B-A3B, LayerFit-Q2_0_L (mostly IQ4_NL) | 16.0 GB | OpenMDW-1.1 | 2026-12-18 | Shared with other programs, not downloaded by LocalRag. [netprojects GGUF](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-GGUF), [original](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B) |
+| Answering, removed 2026-12-27 | Muse Glimmer 1.5 30B, Q4_K_XL | 15.7 GB | | | Was shared with other programs, not downloaded by LocalRag |
 | Answering, removed 2026-12-20 | Qwen3.5-9B, Q4_K_M | 5.68 GB | Apache-2.0 | 2026-02-28 | [unsloth GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF), [original](https://huggingface.co/Qwen/Qwen3.5-9B) |
 | Answering, alternative | Gemma 4 12B QAT, Q4_0 | 6.98 GB | Apache-2.0 | 2026-06-05 | [Google GGUF](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) |
 | Answering, lighter | Gemma 4 E4B QAT, Q4_0 | 5.15 GB | Apache-2.0 | 2026-05-01 | [Google GGUF](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf) |
