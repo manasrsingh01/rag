@@ -65,7 +65,7 @@ public static class ServiceRegistration
         services.AddSingleton<IDocumentParser>(sp => new DocumentParser(sp.GetRequiredService<TextParser>(), sp.GetRequiredService<ContainerParser>()));
         services.AddSingleton<ITableDatabase, DuckDbTables>().AddSingleton<TextParser>().AddSingleton<Calculator>().AddSingleton<FolderSync>();
         services.AddSingleton<FileStore>().AddSingleton<LibraryService>().AddSingleton<JobProcessor>().AddSingleton<AskService>()
-            .AddSingleton<AnswerVerifier>().AddSingleton<Evaluator>().AddSingleton<QuestionDrafter>().AddSingleton<SearchComparison>().AddSingleton<ChatService>().AddSingleton<LibraryQueries>().AddSingleton<CollectionFolders>().AddSingleton<LibraryBackup>();
+            .AddSingleton<AnswerVerifier>().AddSingleton<AnswerReviewer>().AddSingleton<Evaluator>().AddSingleton<QuestionDrafter>().AddSingleton<SearchComparison>().AddSingleton<ChatService>().AddSingleton<LibraryQueries>().AddSingleton<CollectionFolders>().AddSingleton<LibraryBackup>();
         return services;
     }
 

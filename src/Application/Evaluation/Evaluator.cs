@@ -7,7 +7,8 @@ using Microsoft.Extensions.Options;
 namespace LocalRag.Application.Evaluation;
 
 public sealed record QuestionResult(string Id, QuestionType Type, RetrievalScore? Retrieval, bool EvidenceInContext, float TopScore, string SearchedFor,
-    string? Answer, bool Refused, bool? FactsCorrect, bool? JudgedCorrect, int? UnsupportedClaims, double? CitationPrecision, int Flags, long RetrievalMs, long? FirstTokenMs, long TotalMs)
+    string? Answer, bool Refused, bool? FactsCorrect, bool? JudgedCorrect, int? UnsupportedClaims, double? CitationPrecision, int Flags, long RetrievalMs, long? FirstTokenMs, long TotalMs,
+    bool Revised = false)
 {
     /// <summary>The fact check decides when there is one, because it is exact. Otherwise the judge does.</summary>
     public bool? Correct => Type == QuestionType.Unanswerable ? (Answer is null ? null : Refused) : FactsCorrect ?? JudgedCorrect;
@@ -40,7 +41,10 @@ public sealed class Evaluator(AskService ask, LibraryService library, IDbContext
         var score = q.Evidence.Count == 0 ? null : Metrics.Score(q.Evidence, [.. ranked.Select(r => (r.Path, r.Chunk.Text))]);
 
         AnswerDone? done = null;
-        if (!retrievalOnly) await foreach (var item in ask.AskAsync(q.Question, collection, q.History, ct)) done = item as AnswerDone ?? done;
+        var empty = false;
+        if (!retrievalOnly)
+            try { await foreach (var item in ask.AskAsync(q.Question, collection, q.History, ct)) done = item as AnswerDone ?? done; }
+            catch (RagException e) when (e.Code == "answer_empty") { empty = true; } // scored as wrong, so one such answer does not end the run
         var passages = done?.Retrieved ?? await ask.RetrieveAsync(search, collection, ct);
         var inContext = q.Evidence.Count > 0 && q.Evidence.All(e => passages.Any(p => Metrics.Contains(e, p.Path, p.Text)));
 
@@ -61,8 +65,10 @@ public sealed class Evaluator(AskService ask, LibraryService library, IDbContext
                 if (judge) unsupported = await UnsupportedAsync(done, ct);
             }
         }
-        return new(q.Id, q.Type, score, inContext, ranked.FirstOrDefault()?.Score ?? 0, search, done?.Answer, done?.Refused ?? false, facts, judged, unsupported, precision,
-            done?.Problems.Count ?? 0, done?.RetrievalMs ?? retrievalMs, done?.FirstTokenMs, done?.TotalMs ?? retrievalMs);
+        if (empty && q.Type != QuestionType.Unanswerable)
+            (facts, judged) = (q.MustContain.Count > 0 ? false : null, judge && q.Expected.Length > 0 ? false : null);
+        return new(q.Id, q.Type, score, inContext, ranked.FirstOrDefault()?.Score ?? 0, search, empty ? "" : done?.Answer, done?.Refused ?? false, facts, judged, unsupported, precision,
+            done?.Problems.Count ?? 0, done?.RetrievalMs ?? retrievalMs, done?.FirstTokenMs, done?.TotalMs ?? retrievalMs, done?.Revised ?? false);
     }
 
     private sealed record Verdict(bool SameFacts);

@@ -29,19 +29,23 @@ public abstract record AnswerEvent;
 public sealed record AnswerText(string Text) : AnswerEvent;
 /// <summary>What is being done now, for whoever is waiting. Reading needs no step of its own: it starts with the sources.</summary>
 public sealed record AnswerStep(AnswerStage Stage) : AnswerEvent;
-public enum AnswerStage { Understanding, Searching, Calculating, LookingFurther }
+public enum AnswerStage { Understanding, Searching, Calculating, LookingFurther, Checking, Revising }
+/// <summary>The review rewrote the answer: this text replaces everything sent before.</summary>
+public sealed record AnswerRevised(string Text) : AnswerEvent;
 public sealed record AnswerDone(string Answer, bool Refused, IReadOnlyList<Passage> Cited, IReadOnlyList<string> Problems,
-    IReadOnlyList<Passage> Retrieved, long RetrievalMs, long? FirstTokenMs, long TotalMs, string SearchedFor) : AnswerEvent;
+    IReadOnlyList<Passage> Retrieved, long RetrievalMs, long? FirstTokenMs, long TotalMs, string SearchedFor,
+    IReadOnlyList<CheckedClaim>? Claims = null, bool Revised = false) : AnswerEvent;
 /// <summary>Sent once the passages are known, before the model starts writing.</summary>
 public sealed record AnswerSources(IReadOnlyList<Passage> Passages, string SearchedFor, long RetrievalMs) : AnswerEvent;
 
 public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryService library, IEmbeddingGenerator<string, Embedding<float>> embedder,
-    IVectorIndex vectors, IRerankerFactory rerankers, ITokenCounter tokens, IChatClient chat, IOptions<RagOptions> options, Calculator? calculator = null)
+    IVectorIndex vectors, IRerankerFactory rerankers, ITokenCounter tokens, IChatClient chat, IOptions<RagOptions> options, Calculator? calculator = null,
+    AnswerReviewer? reviewer = null)
 {
     public const string Refusal = "I don't have enough evidence in your documents to answer that.";
     private readonly RagOptions _options = options.Value;
 
-    private const string Instructions = $"""
+    internal const string Instructions = $"""
         You answer questions using only the numbered sources provided.
         Rules:
         - End every sentence that states a fact with the label of the source that supports it, like [S1]. Use [S1][S2] for several.
@@ -266,15 +270,33 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
         }
 
         if (firstToken is { } waited) Telemetry.Answer("first_word", waited);
-        Telemetry.Answer("total", watch.ElapsedMilliseconds);
         var text = answer.ToString().Trim();
         // The model's server can fail, or the model can use all its room for thinking. Neither shows up as an error here.
         if (text.Length == 0) throw new RagException("answer_empty");
         var refused = text.StartsWith(Refusal, StringComparison.OrdinalIgnoreCase);
-        var problems = refused ? [] : CitationChecker.Check(text, question, passages).ToList();
-        if (finish == ChatFinishReason.Length) problems.Add("The answer was cut off at the length limit.");
+        IReadOnlyList<CheckedClaim>? claims = null;
+        var revised = false;
+        List<string> problems;
+        if (!refused && reviewer is { Enabled: true })
+        {
+            yield return new AnswerStep(AnswerStage.Checking);
+            var review = await reviewer.ReviewAsync(text, question, passages, finish == ChatFinishReason.Length, ct);
+            (problems, claims, revised) = ([.. review.Review.Problems], review.Review.Claims, review.Revised);
+            if (revised)
+            {
+                (text, refused) = (review.Answer, review.Refused);
+                yield return new AnswerStep(AnswerStage.Revising);
+                yield return new AnswerRevised(text);
+            }
+        }
+        else
+        {
+            problems = refused ? [] : CitationChecker.Check(text, question, passages).ToList();
+            if (finish == ChatFinishReason.Length) problems.Add("The answer was cut off at the length limit.");
+        }
+        Telemetry.Answer("total", watch.ElapsedMilliseconds);
         var labels = CitationChecker.Labels(text).ToHashSet();
-        yield return new AnswerDone(text, refused, [.. passages.Where(p => labels.Contains(p.Label))], problems, passages, retrievalMs, firstToken, watch.ElapsedMilliseconds, question);
+        yield return new AnswerDone(text, refused, [.. passages.Where(p => labels.Contains(p.Label))], problems, passages, retrievalMs, firstToken, watch.ElapsedMilliseconds, question, claims, revised);
     }
 
     /// <summary>True while the text is the start of a refusal, or a refusal.</summary>
