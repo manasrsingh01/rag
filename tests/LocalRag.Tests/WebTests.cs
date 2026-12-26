@@ -39,7 +39,7 @@ public sealed class WebTests : IAsyncLifetime
         await using (var db = new RagDbContext(options.Options)) await db.Database.MigrateAsync(Ct);
         _app = new WebApplicationFactory<Api::Program>().WithWebHostBuilder(web =>
         {
-            web.UseSetting("Rag:Home", Path.Combine(_home, "library")).UseSetting("Rag:KeyStore", "file").UseSetting("Rag:DocumentsPath", Documents).UseSetting("Rag:Reranker", "").UseSetting("Rag:Dimensions", "8").UseSetting("Rag:MaxFileBytes", "2000000");
+            web.UseSetting("Rag:Home", Path.Combine(_home, "library")).UseSetting("Rag:KeyStore", "file").UseSetting("Rag:DocumentsPath", Documents).UseSetting("Rag:Reranker", "").UseSetting("Rag:ReviewAnswers", "false").UseSetting("Rag:Dimensions", "8").UseSetting("Rag:MaxFileBytes", "2000000");
             web.ConfigureServices(s =>
             {
                 s.Replace(ServiceDescriptor.Singleton<IChatClient>(_chat));

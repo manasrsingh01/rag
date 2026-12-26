@@ -36,6 +36,7 @@ public class ThinkingChatClientTests
         var response = await Client(recorder).GetResponseAsync("q", options, TestContext.Current.CancellationToken);
         Assert.Equal("42", response.Text);
         Assert.Equal("low", recorder.Sent.GetProperty("reasoning_effort").GetString());
+        Assert.Equal(3000, recorder.Sent.GetProperty("thinking_budget_tokens").GetInt32()); // the answer's 150 stay free
         Assert.Equal(3150, Limit(recorder.Sent));
         Assert.Equal(150, options.MaxOutputTokens); // the caller's options are not changed
     }

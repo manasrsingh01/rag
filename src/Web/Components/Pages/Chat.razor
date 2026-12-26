@@ -98,6 +98,10 @@
                                 @if (live.Slow) { <p class="hint">This is taking longer than usual. The answering model may be loading, or busy with another program.</p> }
                             }
                             <div class="answer"><FormattedText Text="@live.Text" OnCite="n => Open(Guid.Empty, Views(live.Passages ?? []), n)" Active="@(_sourceOwner == Guid.Empty ? _source?.Number : null)" /></div>
+                            @if (live.Text.Length > 0 && live.Stage is AnswerStage.Checking or AnswerStage.Revising)
+                            {
+                                <p class="progress"><span class="pulse"></span>@(live.Stage is AnswerStage.Revising ? "Corrected after checking it against the sources." : "Checking the answer against the sources…")</p>
+                            }
                             @if (_waiting.Count > 0)
                             {
                                 <div class="waiting"><p>@Count(_waiting.Count, "more question") waiting</p><ul>@foreach (var q in _waiting) { <li>@q</li> }</ul></div>
@@ -155,7 +159,7 @@
     private sealed class Live { public required string Question; public Guid? Conversation; public string Text = ""; public IReadOnlyList<Passage>? Passages; public AnswerStage? Stage; public bool Slow;
         public string Progress => Passages is { Count: 0 } ? "Nothing relevant found"
             : Passages is not null ? $"{(Stage is AnswerStage.LookingFurther ? "Not enough yet. Looking further, in" : "Reading")} {Passages.Count} passages from {Count(Passages.Select(p => p.Path).Distinct().Count(), "document")}…"
-            : Stage switch { AnswerStage.Understanding => "Working out what your follow-up is about…", AnswerStage.Calculating => "Calculating from your spreadsheet…", _ => "Searching your documents…" };
+            : Stage switch { AnswerStage.Understanding => "Working out what your follow-up is about…", AnswerStage.Calculating => "Calculating from your spreadsheet…", AnswerStage.Checking => "Checking the answer against the sources…", AnswerStage.Revising => "Correcting the answer…", _ => "Searching your documents…" };
     }
 
     private ConversationDetail? _detail;
@@ -275,6 +279,7 @@
                     case AnswerStep s: live.Stage = s.Stage; break;
                     case AnswerSources s: live.Passages = s.Passages; break;
                     case AnswerText t: live.Text += t.Text; break;
+                    case AnswerRevised r: live.Text = r.Text; break;
                     case AnswerDone d: finished = true; if (!d.Refused) _toCheck.Add(message); break;
                 }
                 if (_disposed || item is AnswerText && Environment.TickCount64 - drawn < 50) continue; // drawing every word would only slow it down

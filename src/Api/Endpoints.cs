@@ -116,7 +116,8 @@ internal static class Endpoints
                 AnswerSources e => ("sources", e),
                 AnswerStep e => ("step", new { Stage = e.Stage.ToString() }),
                 AnswerText e => ("text", e),
-                AnswerDone e => ("done", new { e.Answer, e.Refused, e.Problems, Cited = e.Cited.Select(c => c.Label), e.RetrievalMs, e.FirstTokenMs, e.TotalMs }),
+                AnswerRevised e => ("revised", e),
+                AnswerDone e => ("done", new { e.Answer, e.Refused, e.Problems, Cited = e.Cited.Select(c => c.Label), e.RetrievalMs, e.FirstTokenMs, e.TotalMs, e.Revised, Unsupported = e.Claims?.Count(c => !c.Supported) }),
                 AnswerFailed e => ("failed", e),
                 _ => ("", null!),
             };
