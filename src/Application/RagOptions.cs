@@ -52,6 +52,8 @@ public sealed class RagOptions
     [Range(16, 8192)] public int MaxAnswerTokens { get; set; } = 700;
     /// <summary>Room for the answering model to think, added to the output limit of every call.</summary>
     [Range(0, 32_000)] public int ThinkingTokens { get; set; } = 3000;
+    /// <summary>Randomness when the answer is written or rewritten. Checks and grading always use 0.</summary>
+    [Range(0.0, 2.0)] public float AnswerTemperature { get; set; } = 0;
 
     /// <summary>Check every answer against its sources with the model as well as with code, and rewrite it once if a check finds a problem.</summary>
     public bool ReviewAnswers { get; set; } = true;

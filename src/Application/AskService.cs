@@ -242,7 +242,7 @@ public sealed class AskService(IDbContextFactory<RagDbContext> factory, LibraryS
 
         var answer = new StringBuilder();
         long? firstToken = null;
-        var chatOptions = new ChatOptions { ModelId = _options.ChatModel, Temperature = 0, MaxOutputTokens = _options.MaxAnswerTokens };
+        var chatOptions = new ChatOptions { ModelId = _options.ChatModel, Temperature = _options.AnswerTemperature, MaxOutputTokens = _options.MaxAnswerTokens };
         ChatFinishReason? finish = null;
         while (true)
         {

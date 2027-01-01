@@ -65,7 +65,7 @@ public sealed class AnswerReviewer(IChatClient chat, AnswerVerifier verifier, IO
         [
             new(ChatRole.System, AskService.Instructions + ReviseInstructions),
             new(ChatRole.User, $"{AskService.Prompt(question, passages)}\n\nDRAFT ANSWER\n{answer}\n\nPROBLEMS FOUND\n{string.Join("\n", found.Select(f => $"- {f}"))}"),
-        ], new ChatOptions { ModelId = options.Value.ChatModel, Temperature = 0, MaxOutputTokens = options.Value.MaxAnswerTokens }, ct);
+        ], new ChatOptions { ModelId = options.Value.ChatModel, Temperature = options.Value.AnswerTemperature, MaxOutputTokens = options.Value.MaxAnswerTokens }, ct);
         var text = response.Text.Trim();
         return response.FinishReason == ChatFinishReason.Length || text.Length == 0 ? null : text;
     }
