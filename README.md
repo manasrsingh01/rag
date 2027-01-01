@@ -6,7 +6,7 @@ Ask questions about your own documents and get answers with sources. Everything 
 
 *A question about a sample spreadsheet, with the calculation behind the answer.*
 
-**Status:** all six planned phases are finished. See [limitations](#limitations).
+**Status:** all planned work is finished. See [limitations](#limitations).
 
 ![Architecture: the browser and terminal connect to a .NET application, which uses local language models, local storage, and an isolated document parser.](docs/images/architecture.svg)
 
@@ -18,11 +18,12 @@ You need:
 
 - A Mac with Apple Silicon. LocalRag was built and measured on one with 24 GB of memory. Less is untested.
 - About 25 GB of free disk space during the setup
+- The answering model (Cascade-3, 18 GB) and a llama.cpp server for it, on port 8795. **The setup does not install these.** `./rag start` runs `~/.local/bin/cascade-server`, or the script named in `CHAT_SERVER`, and stops if there is none.
 - Internet access for the setup only
 
 ```bash
 git clone https://github.com/manasrsingh01/rag.git && cd rag
-./setup.sh      # downloads about 7 GB of tools and models, builds, and starts
+./setup.sh      # downloads about 3 GB of tools and small models, builds, and starts
 ./rag open
 ```
 
@@ -31,6 +32,8 @@ It took about 8 minutes on that Mac. No password is needed, and nothing is insta
 ## How well it works
 
 Measured on a 24 GB Mac (M5 Pro) with **made-up documents**. Your results will differ.
+
+**These figures are from 2026-12-13,** when a smaller model (Qwen3.5-9B) wrote the answers. The answering model has changed since, and answers are now also reviewed and sometimes rewritten. The table has not been measured again.
 
 | What | Result |
 |---|---|
@@ -43,7 +46,7 @@ Measured on a 24 GB Mac (M5 Pro) with **made-up documents**. Your results will d
 | Reading digital PDFs | About 95 pages per minute |
 | Reading scans | About 44 pages per minute |
 
-The practice questions were also used during development, so new questions may do worse. Details are in the [final report](docs/phase-6-report.md).
+The practice questions were also used during development, so new questions may do worse. More measurements are in the [design](docs/design.md#measurements).
 
 ## Use the app
 
@@ -55,6 +58,7 @@ This starts LocalRag if needed and opens it in your browser, signed in. The addr
 
 - **Ask:** type a question and press Return. Click a number in the answer to see the passage it came from.
 - **Ask several questions at once:** paste a list, one question per line. Each is answered in turn.
+- **Review:** each answer is checked against its sources. If a problem is found, it is rewritten once, so the text on screen can change.
 - **Check accuracy:** each answer shows how many of its statements its sources back up. Click it to see every statement. It cannot tell whether your documents are right or whether something is missing.
 - **Add documents:** drop files or folders anywhere in the window.
 - **Find your files:** Documents shows the folder of each collection. Files you add are saved there. New collections use `~/LocalRag/<name>`, and the pencil button changes the folder.
@@ -124,6 +128,7 @@ A backup holds the documents, conversations, settings of each collection, and yo
 ./rag eval run --judge        # scores search and answers; without --judge, some answers are not graded
 ./rag eval search             # compares search methods and passage sizes
 ./rag eval embedders          # compares embedding models listed in the settings
+./rag eval check-judge        # tests whether the local judge notices wrong numbers
 ```
 
 Aim for at least 50 approved questions. Drafts can be vague or wrong, so check each one. The screen shows only totals and question numbers, which are safe to share. Questions and answers stay in the library's `eval` folder.
@@ -142,13 +147,15 @@ How a document becomes an answer:
 4. **Answer:** the language model writes an answer from those passages only. Questions about spreadsheets also get a calculation from DuckDB.
 5. **Check:** .NET compares citations and numbers with the sources, and the language model checks each statement.
 
+The details and settings of each step are in [RAG strategy](docs/rag-strategy.md).
+
 ### AI models
 
 | Model | Used for | Why this one |
 |---|---|---|
-| **NVIDIA Nemotron-Labs Cascade-3 30B-A3B** (mostly Q4, 16 GB) | Writing answers, completing follow-up questions, writing spreadsheet queries, checking statements | Already on this Mac for other programs, and only one model of its size fits in 24 GB. LocalRag uses the same server on port 8795, started by `~/.local/bin/cascade-server` (or `CHAT_SERVER`). The server keeps the model name `glimmer`, so the setting `ChatModel` did not change. It always thinks first, and it takes one request at a time; only about 3B of its 30B parameters work on each word, so it writes about 3 times faster than Glimmer did. It asks for no key, so other programs on this Mac can use the model, but not read your questions. It replaced Muse Glimmer 1.5 30B on 2026-12-27, which had replaced Qwen3.5-9B on 2026-12-20. |
+| **NVIDIA Nemotron-Labs Cascade-3 30B-A3B** (4-bit, 18 GB) | Writing answers, completing follow-up questions, writing spreadsheet queries, checking statements | Already on this Mac for other programs, and only one model of its size fits in 24 GB. LocalRag uses the same server on port 8795, started by `~/.local/bin/cascade-server` (or `CHAT_SERVER`). The server keeps the model name `glimmer`, so the setting `ChatModel` did not change. It always thinks first, and it takes one request at a time; only about 3B of its 30B parameters work on each word, so it writes about 3 times faster than Glimmer did. It asks for no key, so other programs on this Mac can use the model, but not read your questions. It replaced Muse Glimmer 1.5 30B on 2026-12-27, which had replaced Qwen3.5-9B on 2026-12-20. |
 | **BGE-M3** (Q8, 0.6 GB) | Finding passages by meaning | Measured against two Qwen3 embedding models: neither was better, and both were slower. |
-| **bge-reranker-v2-m3** (Q8, 0.6 GB) | Reordering the passages found, and leaving out irrelevant ones | Replaced Qwen3-Reranker-0.6B on 2026-12-20, when the Qwen models were removed. Measured in Phase 3: better on simple lookups, but the model got all the evidence it needed less often. |
+| **bge-reranker-v2-m3** (Q8, 0.6 GB) | Reordering the passages found, and leaving out irrelevant ones | Replaced Qwen3-Reranker-0.6B on 2026-12-20, when the Qwen models were removed. Measured before that: better on simple lookups, but the model got all the evidence it needed less often. |
 | **Docling layout and table models** | Finding headings, columns, and tables on a PDF page | Come with Docling and run without a network. |
 | **PP-OCRv6** (small, ONNX) | Reading text in scans and images | Small enough for the processor. The ONNX files hold only data, while the alternative format can run code when loaded. |
 
@@ -156,10 +163,10 @@ How a document becomes an answer:
 
 | Tool | Used for | Why this one |
 |---|---|---|
-| **llama.cpp** (build 13023) | Runs BGE-M3 and the reranker on the Mac's graphics chip | The answering model runs on its own, newer build. One program for answering, embedding, and reranking. Ollama's documentation showed no way to rerank. |
+| **llama.cpp** (build 13023) | Runs BGE-M3 and the reranker on the processor, which leaves graphics memory to the answering model | The answering model runs on its own, newer build. One program for answering, embedding, and reranking. Ollama's documentation showed no way to rerank. |
 | **Qdrant** 1.20.3 | Search index | Searches by meaning and by words in one request, and applies collection, type, tag, and date limits inside the search. Runs directly on the Mac, so it needs no virtual machine. |
 | **SQLite** | Documents, passages, conversations, and the import queue | One file and no server. It is the master copy: the search index can always be rebuilt from it. |
-| **DuckDB** 1.5.6 | Totals, averages, and counts over spreadsheets | Language models add up unreliably and see only some rows. DuckDB calculates from every row, in memory, with no access to files or the network. |
+| **DuckDB** 2.0.1 | Totals, averages, and counts over spreadsheets | Language models add up unreliably and see only some rows. DuckDB calculates from every row, in memory, with no access to files or the network. |
 
 ### Application (.NET 11)
 
@@ -260,7 +267,7 @@ source scripts/env.sh
 uv run --no-project --python 3.13 --with reportlab --with python-pptx --with openpyxl --with pillow tests/samples/generate_formats.py tests/samples/out
 ```
 
-Background: [design](docs/phase-0-design.md), results of [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md), [Phase 3](docs/phase-3-report.md), [Phase 4](docs/phase-4-report.md), [Phase 5](docs/phase-5-report.md), and [Phase 6](docs/phase-6-report.md), the [security review](docs/security-review.md), and [dependencies](docs/dependencies.md).
+Background: [design](docs/design.md), [RAG strategy](docs/rag-strategy.md), the [security review](docs/security-review.md), and [dependencies](docs/dependencies.md).
 
 ## License
 
