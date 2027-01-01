@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs pinned, checksum-verified tools and models into $RAG_HOME. No password needed. Downloads about 7 GB.
+# Installs pinned, checksum-verified tools and models into $RAG_HOME. No password needed. Downloads about 2 GB.
 # To uninstall everything, including your library: ./rag stop, then delete $RAG_HOME and ~/.localrag
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
