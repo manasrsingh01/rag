@@ -323,7 +323,7 @@
           "NJsonSchema": "[11.6.2, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.22.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.22.0, )",
-          "Qdrant.Client": "[1.20.1, )"
+          "Qdrant.Client": "[1.21.0, )"
         }
       },
       "localrag.web": {
@@ -421,9 +421,9 @@
       },
       "Qdrant.Client": {
         "type": "CentralTransitive",
-        "requested": "[1.20.1, )",
-        "resolved": "1.20.1",
-        "contentHash": "BUjauYQgm1uDMNJVtwPcuYBu4Q3wurKS8C7aqNm+XV3ghn0dqAI6yPmZiDsk+X8bVH2/1DsZwEz2jitIO6MiIw==",
+        "requested": "[1.21.0, )",
+        "resolved": "1.21.0",
+        "contentHash": "5oX1mKkSS4WjNxHvGqRnWOOufsi7CSaoVxdtTT/mlCJiXwRaCmfbD6niQWoVZwJemCMHp/tcCye4/U/9Ljy25g==",
         "dependencies": {
           "Google.Protobuf": "3.31.0",
           "Grpc.Net.Client": "2.71.0"
